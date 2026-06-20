@@ -1,11 +1,15 @@
 import { motion } from "motion/react";
 import { ArrowDown, Github, Linkedin, Mail, Terminal } from "lucide-react";
 import { Button } from "./ui/button";
-import { ParticlesBackground } from "./ParticlesBackground";
-import { useEffect, useState } from "react";
+import { lazy, startTransition, Suspense, useEffect, useState } from "react";
+
+const ParticlesBackground = lazy(async () => ({
+  default: (await import("./ParticlesBackground")).ParticlesBackground,
+}));
 
 export function Hero() {
   const [typedText, setTypedText] = useState("");
+  const [showParticlesBackground, setShowParticlesBackground] = useState(false);
   const fullText = "Software Developer";
 
   useEffect(() => {
@@ -22,6 +26,31 @@ export function Hero() {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const isLargeScreen = window.matchMedia("(min-width: 1024px)").matches;
+
+    if (prefersReducedMotion || !isLargeScreen) {
+      return;
+    }
+
+    let timeoutId = 0;
+    const frameId = window.requestAnimationFrame(() => {
+      timeoutId = window.setTimeout(() => {
+        startTransition(() => {
+          setShowParticlesBackground(true);
+        });
+      }, 250);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.clearTimeout(timeoutId);
+    };
+  }, []);
+
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
@@ -29,7 +58,9 @@ export function Hero() {
   return (
     <section id="hero" className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
       {/* Particles background */}
-      <ParticlesBackground />
+      <Suspense fallback={null}>
+        {showParticlesBackground ? <ParticlesBackground /> : null}
+      </Suspense>
 
       {/* Animated gradient orbs */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/20 rounded-full blur-[128px] animate-pulse" />

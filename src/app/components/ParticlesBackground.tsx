@@ -13,6 +13,14 @@ export function ParticlesBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+
+    if (prefersReducedMotion.matches) {
+      return;
+    }
+
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -28,8 +36,9 @@ export function ParticlesBackground() {
     window.addEventListener("resize", resizeCanvas);
 
     const particles: Particle[] = [];
-    const particleCount = 50;
+    const particleCount = window.innerWidth >= 1440 ? 34 : 22;
     let animationFrameId = 0;
+    let isVisible = document.visibilityState === "visible";
 
     for (let index = 0; index < particleCount; index += 1) {
       particles.push({
@@ -43,6 +52,11 @@ export function ParticlesBackground() {
     }
 
     const animate = () => {
+      if (!isVisible) {
+        animationFrameId = 0;
+        return;
+      }
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       particles.forEach((particle, index) => {
@@ -92,10 +106,26 @@ export function ParticlesBackground() {
       animationFrameId = window.requestAnimationFrame(animate);
     };
 
+    const handleVisibilityChange = () => {
+      isVisible = document.visibilityState === "visible";
+
+      if (isVisible && animationFrameId === 0) {
+        animate();
+        return;
+      }
+
+      if (!isVisible && animationFrameId !== 0) {
+        window.cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     animate();
 
     return () => {
       window.removeEventListener("resize", resizeCanvas);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.cancelAnimationFrame(animationFrameId);
     };
   }, []);
