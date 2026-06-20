@@ -205,7 +205,7 @@ export function Projects() {
           className="mb-20"
         >
           <div className="flex items-center gap-4 mb-4">
-            <span className="text-cyan-400 font-mono text-sm">02.</span>
+            <span className="text-cyan-400 font-mono text-sm">03.</span>
             <div className="h-px bg-gradient-to-r from-cyan-500/50 to-transparent flex-1" />
           </div>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
@@ -242,7 +242,7 @@ export function Projects() {
             className="border-cyan-500/30 hover:bg-cyan-500/10 hover:border-cyan-400 group"
             asChild
           >
-            <a href="https://github.com" target="_blank" rel="noopener noreferrer">
+            <a href="https://github.com/tiago3milio?tab=repositories" target="_blank" rel="noopener noreferrer">
               <Github className="w-5 h-5 mr-2 group-hover:rotate-12 transition-transform" />
               Ver Todos os Projetos
             </a>

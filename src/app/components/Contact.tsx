@@ -1,48 +1,130 @@
-import { motion } from "motion/react";
 import { Mail, MapPin, Phone, Send } from "lucide-react";
+import { motion } from "motion/react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { Button } from "./ui/button";
 import { Card, CardContent } from "./ui/card";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
-import { Button } from "./ui/button";
-import { useState } from "react";
+
+type ContactFormValues = {
+  name: string;
+  email: string; 
+  subject: string;
+  message: string;
+  botcheck: string;
+};
+
+type FeedbackState =
+  | {
+      type: "success" | "error";
+      message: string;
+    }
+  | null;
+
+const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 
 export function Contact() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [feedbackMessage, setFeedbackMessage] = useState<FeedbackState>(null);
+  const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<ContactFormValues>({
+    defaultValues: {
+      name: "",
+      email: "",
+      subject: "",
+      message: "",
+      botcheck: "",
+    },
+  });
 
   const contactInfo = [
     {
       icon: Mail,
       label: "Email",
-      value: "joao.silva@example.com",
-      href: "mailto:joao.silva@example.com",
+      value: "tiagoemiliodsantos@gmail.com",
+      href: "mailto:tiagoemiliodsantos@gmail.com",
     },
     {
       icon: Phone,
       label: "Telefone",
-      value: "+351 912 345 678",
-      href: "tel:+351912345678",
+      value: "+351 965 555 021",
+      href: "tel:+351965555021",
     },
     {
       icon: MapPin,
       label: "Localização",
-      value: "Lisboa, Portugal",
+      value: "Bragança, Portugal",
       href: null,
     },
   ];
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    setIsSubmitting(false);
+  const onSubmit = async ({
+    botcheck,
+    ...values
+  }: ContactFormValues) => {
+    setFeedbackMessage(null);
+
+    if (!accessKey) {
+      setFeedbackMessage({
+        type: "error",
+        message:
+          "Defina VITE_WEB3FORMS_ACCESS_KEY no .env.local para ativar o formulário.",
+      });
+      return;
+    }
+
+    try {
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          ...values,
+          access_key: accessKey,
+          subject: `[Portfolio] ${values.subject}`,
+          from_name: "Portfolio",
+          replyto: values.email,
+          botcheck,
+        }),
+      });
+
+      const result = (await response.json()) as {
+        success?: boolean;
+        message?: string;
+      };
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Nao foi possivel enviar a mensagem.");
+      }
+
+      setFeedbackMessage({
+        type: "success",
+        message: "Mensagem enviada com sucesso. Vou responder em breve.",
+      });
+      reset();
+    } catch (error) {
+      setFeedbackMessage({
+        type: "error",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Ocorreu um erro ao enviar a mensagem.",
+      });
+    }
   };
 
   return (
-    <section id="contact" className="py-32 relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-r from-cyan-500/10 to-indigo-500/10 rounded-full blur-[128px]" />
+    <section id="contact" className="relative overflow-hidden py-32">
+      <div className="absolute top-1/2 left-1/2 h-[800px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-cyan-500/10 to-indigo-500/10 blur-[128px]" />
 
-      <div className="container mx-auto px-4 relative">
+      <div className="container relative mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -50,23 +132,23 @@ export function Contact() {
           transition={{ duration: 0.8 }}
           className="mb-20"
         >
-          <div className="flex items-center gap-4 mb-4">
-            <span className="text-cyan-400 font-mono text-sm">04.</span>
-            <div className="h-px bg-gradient-to-r from-cyan-500/50 to-transparent flex-1" />
+          <div className="mb-4 flex items-center gap-4">
+            <span className="font-mono text-sm text-cyan-400">04.</span>
+            <div className="h-px flex-1 bg-gradient-to-r from-cyan-500/50 to-transparent" />
           </div>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+          <h2 className="mb-6 text-4xl font-bold md:text-5xl lg:text-6xl">
             Vamos{" "}
             <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
               Conversar
             </span>
           </h2>
-          <p className="text-gray-400 text-lg max-w-2xl">
-            Tem um projeto em mente ou quer discutir uma oportunidade? Adoraria ouvir de si.
+          <p className="max-w-2xl text-lg text-gray-400">
+            Tem um projeto em mente ou quer discutir uma oportunidade? Adoraria
+            ouvir de si.
           </p>
         </motion.div>
 
-        <div className="grid lg:grid-cols-5 gap-12 max-w-6xl mx-auto">
-          {/* Contact info */}
+        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-5">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -76,11 +158,12 @@ export function Contact() {
           >
             <div className="space-y-6">
               <div className="mb-8">
-                <h3 className="text-xl font-semibold mb-3 text-cyan-400">
+                <h3 className="mb-3 text-xl font-semibold text-cyan-400">
                   Informações de Contacto
                 </h3>
-                <p className="text-gray-400 text-sm leading-relaxed">
-                  Disponível para novos projetos e oportunidades. Respondo normalmente em 24 horas.
+                <p className="text-sm leading-relaxed text-gray-400">
+                  Disponível para novos projetos e oportunidades. Respondo
+                  normalmente em 24 horas.
                 </p>
               </div>
 
@@ -93,24 +176,24 @@ export function Contact() {
                   transition={{ delay: index * 0.1 }}
                   whileHover={{ x: 8 }}
                 >
-                  <Card className="bg-gradient-to-br from-white/5 to-white/[0.02] border-white/10 hover:border-cyan-500/30 transition-all duration-300 group">
+                  <Card className="group border-white/10 bg-gradient-to-br from-white/5 to-white/[0.02] transition-all duration-300 hover:border-cyan-500/30">
                     <CardContent className="p-5">
                       <div className="flex items-center gap-4">
                         <motion.div
                           whileHover={{ rotate: 360, scale: 1.1 }}
                           transition={{ duration: 0.6 }}
-                          className="w-12 h-12 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-xl flex items-center justify-center flex-shrink-0"
+                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500"
                         >
-                          <info.icon className="w-5 h-5 text-white" />
+                          <info.icon className="h-5 w-5 text-white" />
                         </motion.div>
                         <div className="flex-1">
-                          <p className="text-xs text-gray-500 mb-1 font-mono">
+                          <p className="mb-1 font-mono text-xs text-gray-500">
                             {info.label}
                           </p>
                           {info.href ? (
                             <a
                               href={info.href}
-                              className="text-sm hover:text-cyan-400 transition-colors group-hover:text-cyan-400"
+                              className="text-sm transition-colors hover:text-cyan-400 group-hover:text-cyan-400"
                             >
                               {info.value}
                             </a>
@@ -126,7 +209,6 @@ export function Contact() {
             </div>
           </motion.div>
 
-          {/* Contact form */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -134,68 +216,125 @@ export function Contact() {
             transition={{ duration: 0.8 }}
             className="lg:col-span-3"
           >
-            <Card className="bg-gradient-to-br from-white/5 to-white/[0.02] border-white/10 backdrop-blur-sm relative overflow-hidden">
-              {/* Glow effect */}
+            <Card className="relative overflow-hidden border-white/10 bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-sm">
               <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-blue-500/5 to-indigo-500/5" />
 
-              <CardContent className="p-8 relative">
-                <h3 className="text-xl font-semibold mb-6 flex items-center gap-2">
-                  <Send className="w-5 h-5 text-cyan-400" />
+              <CardContent className="relative p-8">
+                <h3 className="mb-6 flex items-center gap-2 text-xl font-semibold">
+                  <Send className="h-5 w-5 text-cyan-400" />
                   Enviar Mensagem
                 </h3>
 
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="grid md:grid-cols-2 gap-5">
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                  <input
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    className="hidden"
+                    {...register("botcheck")}
+                  />
+
+                  <div className="grid gap-5 md:grid-cols-2">
                     <div className="space-y-2">
-                      <label className="text-sm font-mono text-gray-400">
+                      <label
+                        htmlFor="name"
+                        className="text-sm font-mono text-gray-400"
+                      >
                         Nome
                       </label>
                       <Input
+                        id="name"
                         placeholder="O seu nome"
-                        className="bg-white/5 border-white/10 focus:border-cyan-500 focus:bg-white/10 transition-all"
-                        required
+                        className="border-white/10 bg-white/5 transition-all focus:border-cyan-500 focus:bg-white/10"
+                        aria-invalid={errors.name ? "true" : "false"}
+                        {...register("name", {
+                          required: "O nome e obrigatorio.",
+                        })}
                       />
+                      {errors.name && (
+                        <p className="text-sm text-red-400">{errors.name.message}</p>
+                      )}
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm font-mono text-gray-400">
+                      <label
+                        htmlFor="email"
+                        className="text-sm font-mono text-gray-400"
+                      >
                         Email
                       </label>
                       <Input
+                        id="email"
                         type="email"
                         placeholder="seu@email.com"
-                        className="bg-white/5 border-white/10 focus:border-cyan-500 focus:bg-white/10 transition-all"
-                        required
+                        className="border-white/10 bg-white/5 transition-all focus:border-cyan-500 focus:bg-white/10"
+                        aria-invalid={errors.email ? "true" : "false"}
+                        {...register("email", {
+                          required: "O email e obrigatorio.",
+                          pattern: {
+                            value: /\S+@\S+\.\S+/,
+                            message: "Introduza um email valido.",
+                          },
+                        })}
                       />
+                      {errors.email && (
+                        <p className="text-sm text-red-400">
+                          {errors.email.message}
+                        </p>
+                      )}
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-sm font-mono text-gray-400">
+                    <label
+                      htmlFor="subject"
+                      className="text-sm font-mono text-gray-400"
+                    >
                       Assunto
                     </label>
                     <Input
+                      id="subject"
                       placeholder="Assunto da mensagem"
-                      className="bg-white/5 border-white/10 focus:border-cyan-500 focus:bg-white/10 transition-all"
-                      required
+                      className="border-white/10 bg-white/5 transition-all focus:border-cyan-500 focus:bg-white/10"
+                      aria-invalid={errors.subject ? "true" : "false"}
+                      {...register("subject", {
+                        required: "O assunto e obrigatorio.",
+                      })}
                     />
+                    {errors.subject && (
+                      <p className="text-sm text-red-400">
+                        {errors.subject.message}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-sm font-mono text-gray-400">
+                    <label
+                      htmlFor="message"
+                      className="text-sm font-mono text-gray-400"
+                    >
                       Mensagem
                     </label>
                     <Textarea
+                      id="message"
                       placeholder="Descreva o seu projeto ou a oportunidade..."
                       rows={6}
-                      className="bg-white/5 border-white/10 focus:border-cyan-500 focus:bg-white/10 resize-none transition-all"
-                      required
+                      className="resize-none border-white/10 bg-white/5 transition-all focus:border-cyan-500 focus:bg-white/10"
+                      aria-invalid={errors.message ? "true" : "false"}
+                      {...register("message", {
+                        required: "A mensagem e obrigatoria.",
+                      })}
                     />
+                    {errors.message && (
+                      <p className="text-sm text-red-400">
+                        {errors.message.message}
+                      </p>
+                    )}
                   </div>
 
                   <Button
                     type="submit"
-                    disabled={isSubmitting}
-                    className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-indigo-600 relative overflow-hidden group h-12"
+                    disabled={isSubmitting || !accessKey}
+                    className="group relative h-12 w-full overflow-hidden bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-indigo-600"
                   >
                     <motion.span
                       className="relative z-10 flex items-center justify-center gap-2"
@@ -205,14 +344,18 @@ export function Contact() {
                         <>
                           <motion.div
                             animate={{ rotate: 360 }}
-                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                            className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
+                            transition={{
+                              duration: 1,
+                              repeat: Infinity,
+                              ease: "linear",
+                            }}
+                            className="h-5 w-5 rounded-full border-2 border-white/30 border-t-white"
                           />
                           Enviando...
                         </>
                       ) : (
                         <>
-                          <Send className="w-5 h-5" />
+                          <Send className="h-5 w-5" />
                           Enviar Mensagem
                         </>
                       )}
@@ -224,6 +367,26 @@ export function Contact() {
                       transition={{ duration: 0.3 }}
                     />
                   </Button>
+
+                  {!accessKey && (
+                    <p className="text-sm text-amber-400">
+                      Adicione `VITE_WEB3FORMS_ACCESS_KEY` no ficheiro
+                      `.env.local` para ativar o envio.
+                    </p>
+                  )}
+
+                  {feedbackMessage && (
+                    <p
+                      className={
+                        feedbackMessage.type === "success"
+                          ? "text-sm text-cyan-400"
+                          : "text-sm text-red-400"
+                      }
+                      aria-live="polite"
+                    >
+                      {feedbackMessage.message}
+                    </p>
+                  )}
                 </form>
               </CardContent>
             </Card>

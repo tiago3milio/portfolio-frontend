@@ -10,21 +10,21 @@ export function Skills() {
       icon: Layers,
       color: "cyan",
       gradient: "from-cyan-500 to-blue-500",
-      skills: ["React", "TypeScript", "Next.js", "Tailwind CSS", "Motion", "Redux", "Vite"],
+      skills: ["TypeScript", "JavaScript", "React", "ReactJs", "Tailwind CSS", "Bootstrap", "Vite"],
     },
     {
       title: "Backend Development",
       icon: Server,
       color: "purple",
       gradient: "from-blue-500 to-indigo-500",
-      skills: ["Node.js", "Express", "REST APIs", "GraphQL", "WebSockets", "Microservices"],
+      skills: ["Node.js", "Express", "REST APIs", "PHP", "Yii2", "Microservices"],
     },
     {
       title: "Database & Storage",
       icon: Database,
       color: "blue",
       gradient: "from-blue-500 to-cyan-500",
-      skills: ["PostgreSQL", "MongoDB", "Redis", "Supabase", "Prisma", "SQL"],
+      skills: ["MySQL", "MariaDB", "SQL Server", "MongoDB", "Supabase"],
     },
     {
       title: "DevOps & Tools",
@@ -38,7 +38,7 @@ export function Skills() {
       icon: Cloud,
       color: "indigo",
       gradient: "from-indigo-500 to-purple-500",
-      skills: ["AWS", "Vercel", "Netlify", "Digital Ocean", "CDN", "DNS"],
+      skills: ["Vercel", "Netlify", "Digital Ocean", "CDN", "DNS"],
     },
     {
       title: "Design & UX",
@@ -63,7 +63,7 @@ export function Skills() {
           className="mb-20"
         >
           <div className="flex items-center gap-4 mb-4">
-            <span className="text-cyan-400 font-mono text-sm">03.</span>
+            <span className="text-cyan-400 font-mono text-sm">02.</span>
             <div className="h-px bg-gradient-to-r from-cyan-500/50 to-transparent flex-1" />
           </div>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
