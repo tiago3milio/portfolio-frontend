@@ -1,0 +1,210 @@
+import { motion } from "motion/react";
+import { ArrowDown, Github, Linkedin, Mail, Terminal } from "lucide-react";
+import { Button } from "./ui/button";
+import { ParticlesBackground } from "./ParticlesBackground";
+import { useEffect, useState } from "react";
+
+export function Hero() {
+  const [typedText, setTypedText] = useState("");
+  const fullText = "Software Developer";
+
+  useEffect(() => {
+    let currentIndex = 0;
+    const interval = setInterval(() => {
+      if (currentIndex <= fullText.length) {
+        setTypedText(fullText.slice(0, currentIndex));
+        currentIndex++;
+      } else {
+        clearInterval(interval);
+      }
+    }, 100);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  return (
+    <section id="hero" className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
+      {/* Particles background */}
+      <ParticlesBackground />
+
+      {/* Animated gradient orbs */}
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/20 rounded-full blur-[128px] animate-pulse" />
+      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-[128px] animate-pulse" style={{ animationDelay: '1s' }} />
+
+      {/* Grid pattern overlay */}
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(34,211,238,.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]" />
+
+      <div className="container mx-auto px-4 relative z-10">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8 }}
+          className="max-w-5xl mx-auto"
+        >
+          {/* Terminal-style header */}
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.6 }}
+            className="mb-12"
+          >
+            <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full border border-cyan-500/30 bg-cyan-500/5 backdrop-blur-sm">
+              <Terminal className="w-4 h-4 text-cyan-400" />
+              <span className="text-sm font-mono text-cyan-400">
+                ~/portfolio
+              </span>
+              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+            </div>
+          </motion.div>
+
+          {/* Main heading with stagger animation */}
+          <div className="space-y-6 mb-12">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.4, duration: 0.6 }}
+              className="flex items-center gap-3"
+            >
+              <span className="text-cyan-400 font-mono text-lg">const</span>
+              <span className="text-purple-400 font-mono text-lg">developer</span>
+              <span className="text-gray-500 font-mono text-lg">=</span>
+              <span className="text-blue-400 font-mono text-lg">{"{"}</span>
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.6, duration: 0.6 }}
+              className="pl-8"
+            >
+              <div className="flex items-baseline gap-3 mb-2">
+                <span className="text-gray-500 font-mono">name:</span>
+                <span className="leading-snug text-4xl md:text-6xl lg:text-6xl font-bold bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent">
+                  Tiago Santos
+                </span>
+              </div>
+              <div className="flex items-baseline gap-3">
+                <span className="text-gray-500 font-mono">role:</span>
+                <span className="text-2xl md:text-4xl lg:text-5xl font-light bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
+                  {typedText}
+                  <motion.span
+                    animate={{ opacity: [1, 0] }}
+                    transition={{ duration: 0.8, repeat: Infinity }}
+                    className="inline-block w-0.5 h-8 md:h-12 bg-cyan-400 ml-1 align-middle"
+                  />
+                </span>
+              </div>
+            </motion.h1>
+
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.8, duration: 0.6 }}
+              className="pl-8 flex items-start gap-3"
+            >
+              <span className="text-gray-500 font-mono">bio:</span>
+              <p className="text-lg md:text-xl text-gray-400 max-w-2xl">
+                "Desenvolvedor de software focado em criar experiências digitais modernas, performáticas e escaláveis, combinando código limpo, design funcional e tecnologias atuais"
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 1.0, duration: 0.6 }}
+              className="flex items-center gap-3"
+            >
+              <span className="text-blue-400 font-mono text-lg">{"}"}</span>
+            </motion.div>
+          </div>
+
+          {/* CTA Buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.2, duration: 0.8 }}
+            className="flex flex-wrap gap-4 mb-12"
+          >
+            <Button
+              variant="default"
+              size="lg"
+              onClick={() => scrollToSection("projects")}
+              className="group bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-indigo-600 relative overflow-hidden"
+            >
+              <span className="relative z-10">Ver Projetos</span>
+              <motion.div
+                className="absolute inset-0 bg-gradient-to-r from-blue-500 to-indigo-500"
+                initial={{ x: "100%" }}
+                whileHover={{ x: 0 }}
+                transition={{ duration: 0.3 }}
+              />
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={() => scrollToSection("contact")}
+              className="border-cyan-500/50 hover:bg-cyan-500/10 hover:border-cyan-400"
+            >
+              Entrar em Contacto
+            </Button>
+          </motion.div>
+
+          {/* Social links */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.4, duration: 0.8 }}
+            className="flex gap-6"
+          >
+            {[
+              { icon: Github, href: "https://github.com/tiago3milio", label: "GitHub" },
+              { icon: Linkedin, href: "https://linkedin.com/in/tiago-santos-LK", label: "LinkedIn" },
+              { icon: Mail, href: "mailto:tiagoemiliodsantos@gmail.com", label: "Email" },
+            ].map(({ icon: Icon, href, label }) => (
+              <motion.a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative"
+                whileHover={{ y: -4 }}
+                transition={{ type: "spring", stiffness: 400 }}
+              >
+                <div className="relative">
+                  <Icon className="w-6 h-6 text-gray-400 group-hover:text-cyan-400 transition-colors relative z-10" />
+                  <motion.div
+                    className="absolute inset-0 bg-cyan-400/20 blur-xl rounded-full"
+                    initial={{ scale: 0, opacity: 0 }}
+                    whileHover={{ scale: 2, opacity: 1 }}
+                    transition={{ duration: 0.3 }}
+                  />
+                </div>
+              </motion.a>
+            ))}
+          </motion.div>
+        </motion.div>
+
+        {/* Scroll indicator */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.6, duration: 0.8 }}
+          className="absolute bottom-12 left-1/2 -translate-x-1/2"
+        >
+          <motion.div
+            animate={{ y: [0, 12, 0] }}
+            transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+            className="flex flex-col items-center gap-2"
+          >
+            <span className="text-xs font-mono text-gray-600">scroll</span>
+            <ArrowDown className="w-5 h-5 text-cyan-400/60" />
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
