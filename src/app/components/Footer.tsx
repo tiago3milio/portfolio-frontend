@@ -7,9 +7,9 @@ export function Footer() {
   };
 
   const socialLinks = [
-    { icon: Github, href: "https://github.com", label: "GitHub" },
-    { icon: Linkedin, href: "https://linkedin.com", label: "LinkedIn" },
-    { icon: Mail, href: "mailto:joao@example.com", label: "Email" },
+    { icon: Github, href: "https://github.com/tiago3milio", label: "GitHub" },
+    { icon: Linkedin, href: "https://linkedin.com/in/tiago-santos-LK", label: "LinkedIn" },
+    { icon: Mail, href: "mailto:tiagoemiliodsantos@gmail.com", label: "Email" },
   ];
 
   return (
@@ -30,11 +30,11 @@ export function Footer() {
             >
               <h3 className="text-2xl font-bold mb-2">
                 <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
-                  João Silva
+                  Tiago Santos
                 </span>
               </h3>
               <p className="text-gray-500 text-sm font-mono">
-                Full Stack Developer
+                Software Developer
               </p>
             </motion.div>
 
@@ -76,7 +76,7 @@ export function Footer() {
             className="flex flex-col md:flex-row justify-between items-center gap-4"
           >
             <p className="text-gray-500 text-sm font-mono flex items-center gap-2">
-              © 2026 João Silva. Feito com{" "}
+              © 2026 Tiago Santos. Feito com{" "}
               <motion.span
                 animate={{ scale: [1, 1.2, 1] }}
                 transition={{ duration: 1, repeat: Infinity }}

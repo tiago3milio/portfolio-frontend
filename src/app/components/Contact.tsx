@@ -1,4 +1,4 @@
-import { Mail, MapPin, Phone, Send } from "lucide-react";
+import { Mail, MapPin, Phone, Send, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -9,20 +9,136 @@ import { Textarea } from "./ui/textarea";
 
 type ContactFormValues = {
   name: string;
-  email: string; 
+  email: string;
   subject: string;
   message: string;
   botcheck: string;
 };
 
-type FeedbackState =
-  | {
-      type: "success" | "error";
-      message: string;
-    }
-  | null;
+type FeedbackState = {
+  type: "success" | "error";
+  message: string;
+} | null;
+
+type ContactInfoItem = {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  href?: string;
+};
+
+type Web3FormsResponse = {
+  success?: boolean;
+  message?: string;
+};
 
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+const FORM_DEFAULT_VALUES: ContactFormValues = {
+  name: "",
+  email: "",
+  subject: "",
+  message: "",
+  botcheck: "",
+};
+const INPUT_CLASS_NAME =
+  "border-white/10 bg-white/5 transition-all focus:border-cyan-500 focus:bg-white/10";
+const CONTACT_INFO: ContactInfoItem[] = [
+  {
+    icon: Mail,
+    label: "Email",
+    value: "tiagoemiliodsantos@gmail.com",
+    href: "mailto:tiagoemiliodsantos@gmail.com",
+  },
+  {
+    icon: Phone,
+    label: "Telefone",
+    value: "+351 965 555 021",
+    href: "tel:+351965555021",
+  },
+  {
+    icon: MapPin,
+    label: "Localizacao",
+    value: "Braganca, Portugal",
+  },
+];
+const MESSAGES = {
+  missingAccessKey:
+    "Defina VITE_WEB3FORMS_ACCESS_KEY no .env.local para ativar o formulario.",
+  submitError: "Nao foi possivel enviar a mensagem.",
+  success: "Mensagem enviada com sucesso. Vou responder em breve.",
+  genericError: "Ocorreu um erro ao enviar a mensagem.",
+} as const;
+
+async function submitContactForm(
+  accessKey: string,
+  { botcheck, ...values }: ContactFormValues,
+) {
+  const response = await fetch(WEB3FORMS_ENDPOINT, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      ...values,
+      access_key: accessKey,
+      subject: `[Portfolio] ${values.subject}`,
+      from_name: "Portfolio",
+      replyto: values.email,
+      botcheck,
+    }),
+  });
+
+  const result = (await response.json()) as Web3FormsResponse;
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || MESSAGES.submitError);
+  }
+}
+
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : MESSAGES.genericError;
+}
+
+function ContactInfoCard({ info, index }: { info: ContactInfoItem; index: number }) {
+  return (
+    <motion.div
+      key={info.label}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: index * 0.1 }}
+      whileHover={{ x: 8 }}
+    >
+      <Card className="group border-white/10 bg-gradient-to-br from-white/5 to-white/[0.02] transition-all duration-300 hover:border-cyan-500/30">
+        <CardContent className="p-5">
+          <div className="flex items-center gap-4">
+            <motion.div
+              whileHover={{ rotate: 360, scale: 1.1 }}
+              transition={{ duration: 0.6 }}
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500"
+            >
+              <info.icon className="h-5 w-5 text-white" />
+            </motion.div>
+            <div className="flex-1">
+              <p className="mb-1 font-mono text-xs text-gray-500">{info.label}</p>
+              {info.href ? (
+                <a
+                  href={info.href}
+                  className="text-sm transition-colors hover:text-cyan-400 group-hover:text-cyan-400"
+                >
+                  {info.value}
+                </a>
+              ) : (
+                <p className="text-sm">{info.value}</p>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+}
 
 export function Contact() {
   const [feedbackMessage, setFeedbackMessage] = useState<FeedbackState>(null);
@@ -33,89 +149,31 @@ export function Contact() {
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ContactFormValues>({
-    defaultValues: {
-      name: "",
-      email: "",
-      subject: "",
-      message: "",
-      botcheck: "",
-    },
+    defaultValues: FORM_DEFAULT_VALUES,
   });
 
-  const contactInfo = [
-    {
-      icon: Mail,
-      label: "Email",
-      value: "tiagoemiliodsantos@gmail.com",
-      href: "mailto:tiagoemiliodsantos@gmail.com",
-    },
-    {
-      icon: Phone,
-      label: "Telefone",
-      value: "+351 965 555 021",
-      href: "tel:+351965555021",
-    },
-    {
-      icon: MapPin,
-      label: "Localização",
-      value: "Bragança, Portugal",
-      href: null,
-    },
-  ];
-
-  const onSubmit = async ({
-    botcheck,
-    ...values
-  }: ContactFormValues) => {
+  const handleContactSubmit = async (values: ContactFormValues) => {
     setFeedbackMessage(null);
 
     if (!accessKey) {
       setFeedbackMessage({
         type: "error",
-        message:
-          "Defina VITE_WEB3FORMS_ACCESS_KEY no .env.local para ativar o formulário.",
+        message: MESSAGES.missingAccessKey,
       });
       return;
     }
 
     try {
-      const response = await fetch(WEB3FORMS_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          ...values,
-          access_key: accessKey,
-          subject: `[Portfolio] ${values.subject}`,
-          from_name: "Portfolio",
-          replyto: values.email,
-          botcheck,
-        }),
-      });
-
-      const result = (await response.json()) as {
-        success?: boolean;
-        message?: string;
-      };
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Nao foi possivel enviar a mensagem.");
-      }
-
+      await submitContactForm(accessKey, values);
       setFeedbackMessage({
         type: "success",
-        message: "Mensagem enviada com sucesso. Vou responder em breve.",
+        message: MESSAGES.success,
       });
-      reset();
+      reset(FORM_DEFAULT_VALUES);
     } catch (error) {
       setFeedbackMessage({
         type: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Ocorreu um erro ao enviar a mensagem.",
+        message: getErrorMessage(error),
       });
     }
   };
@@ -159,52 +217,16 @@ export function Contact() {
             <div className="space-y-6">
               <div className="mb-8">
                 <h3 className="mb-3 text-xl font-semibold text-cyan-400">
-                  Informações de Contacto
+                  Informacoes de Contacto
                 </h3>
                 <p className="text-sm leading-relaxed text-gray-400">
-                  Disponível para novos projetos e oportunidades. Respondo
+                  Disponivel para novos projetos e oportunidades. Respondo
                   normalmente em 24 horas.
                 </p>
               </div>
 
-              {contactInfo.map((info, index) => (
-                <motion.div
-                  key={info.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  whileHover={{ x: 8 }}
-                >
-                  <Card className="group border-white/10 bg-gradient-to-br from-white/5 to-white/[0.02] transition-all duration-300 hover:border-cyan-500/30">
-                    <CardContent className="p-5">
-                      <div className="flex items-center gap-4">
-                        <motion.div
-                          whileHover={{ rotate: 360, scale: 1.1 }}
-                          transition={{ duration: 0.6 }}
-                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500"
-                        >
-                          <info.icon className="h-5 w-5 text-white" />
-                        </motion.div>
-                        <div className="flex-1">
-                          <p className="mb-1 font-mono text-xs text-gray-500">
-                            {info.label}
-                          </p>
-                          {info.href ? (
-                            <a
-                              href={info.href}
-                              className="text-sm transition-colors hover:text-cyan-400 group-hover:text-cyan-400"
-                            >
-                              {info.value}
-                            </a>
-                          ) : (
-                            <p className="text-sm">{info.value}</p>
-                          )}
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
+              {CONTACT_INFO.map((info, index) => (
+                <ContactInfoCard key={info.label} info={info} index={index} />
               ))}
             </div>
           </motion.div>
@@ -225,7 +247,10 @@ export function Contact() {
                   Enviar Mensagem
                 </h3>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                <form
+                  onSubmit={handleSubmit(handleContactSubmit)}
+                  className="space-y-5"
+                >
                   <input
                     type="text"
                     tabIndex={-1}
@@ -245,7 +270,7 @@ export function Contact() {
                       <Input
                         id="name"
                         placeholder="O seu nome"
-                        className="border-white/10 bg-white/5 transition-all focus:border-cyan-500 focus:bg-white/10"
+                        className={INPUT_CLASS_NAME}
                         aria-invalid={errors.name ? "true" : "false"}
                         {...register("name", {
                           required: "O nome e obrigatorio.",
@@ -255,6 +280,7 @@ export function Contact() {
                         <p className="text-sm text-red-400">{errors.name.message}</p>
                       )}
                     </div>
+
                     <div className="space-y-2">
                       <label
                         htmlFor="email"
@@ -266,7 +292,7 @@ export function Contact() {
                         id="email"
                         type="email"
                         placeholder="seu@email.com"
-                        className="border-white/10 bg-white/5 transition-all focus:border-cyan-500 focus:bg-white/10"
+                        className={INPUT_CLASS_NAME}
                         aria-invalid={errors.email ? "true" : "false"}
                         {...register("email", {
                           required: "O email e obrigatorio.",
@@ -294,7 +320,7 @@ export function Contact() {
                     <Input
                       id="subject"
                       placeholder="Assunto da mensagem"
-                      className="border-white/10 bg-white/5 transition-all focus:border-cyan-500 focus:bg-white/10"
+                      className={INPUT_CLASS_NAME}
                       aria-invalid={errors.subject ? "true" : "false"}
                       {...register("subject", {
                         required: "O assunto e obrigatorio.",
@@ -318,7 +344,7 @@ export function Contact() {
                       id="message"
                       placeholder="Descreva o seu projeto ou a oportunidade..."
                       rows={6}
-                      className="resize-none border-white/10 bg-white/5 transition-all focus:border-cyan-500 focus:bg-white/10"
+                      className={INPUT_CLASS_NAME}
                       aria-invalid={errors.message ? "true" : "false"}
                       {...register("message", {
                         required: "A mensagem e obrigatoria.",
