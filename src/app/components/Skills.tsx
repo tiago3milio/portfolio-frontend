@@ -50,7 +50,7 @@ export function Skills() {
   ];
 
   return (
-    <section id="skills" className="py-32 relative">
+    <section id="skills" className="py-32 relative px-24">
       {/* Background decoration */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,rgba(168,85,247,0.05),transparent_50%)]" />
 
@@ -66,13 +66,13 @@ export function Skills() {
             <span className="text-cyan-400 font-mono text-sm">02.</span>
             <div className="h-px bg-gradient-to-r from-cyan-500/50 to-transparent flex-1" />
           </div>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+          <h2 className="text-3xl md:text-4xl lg:text-4xl font-bold mb-6">
             <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
               Stack
             </span>{" "}
             Tecnológico
           </h2>
-          <p className="text-gray-400 text-lg max-w-2xl">
+          <p className="text-gray-400 text-base max-w-2xl">
             Tecnologias e ferramentas que utilizo para criar soluções digitais modernas e escaláveis
           </p>
         </motion.div>

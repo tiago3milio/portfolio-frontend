@@ -192,7 +192,7 @@ export function Projects() {
   ];
 
   return (
-    <section id="projects" className="py-32 relative">
+    <section id="projects" className="py-32 relative px-24">
       {/* Background decoration */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(34,211,238,0.05),transparent_50%)]" />
 
@@ -208,13 +208,13 @@ export function Projects() {
             <span className="text-cyan-400 font-mono text-sm">03.</span>
             <div className="h-px bg-gradient-to-r from-cyan-500/50 to-transparent flex-1" />
           </div>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+          <h2 className="text-3xl md:text-4xl lg:text-4xl font-bold mb-6">
             Projetos em{" "}
             <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
               Destaque
             </span>
           </h2>
-          <p className="text-gray-400 text-lg max-w-2xl">
+          <p className="text-gray-400 text-base max-w-2xl">
             Uma seleção cuidadosa dos meus trabalhos mais recentes, demonstrando expertise em diferentes tecnologias e abordagens
           </p>
         </motion.div>

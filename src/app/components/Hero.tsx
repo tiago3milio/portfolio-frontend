@@ -56,7 +56,10 @@ export function Hero() {
   };
 
   return (
-    <section id="hero" className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
+    <section
+      id="hero"
+      className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20"
+    >
       {/* Particles background */}
       <Suspense fallback={null}>
         {showParticlesBackground ? <ParticlesBackground /> : null}
@@ -64,7 +67,10 @@ export function Hero() {
 
       {/* Animated gradient orbs */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/20 rounded-full blur-[128px] animate-pulse" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-[128px] animate-pulse" style={{ animationDelay: '1s' }} />
+      <div
+        className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-[128px] animate-pulse"
+        style={{ animationDelay: "1s" }}
+      />
 
       {/* Grid pattern overlay */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(34,211,238,.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]" />
@@ -101,7 +107,9 @@ export function Hero() {
               className="flex items-center gap-3"
             >
               <span className="text-cyan-400 font-mono text-lg">const</span>
-              <span className="text-purple-400 font-mono text-lg">developer</span>
+              <span className="text-purple-400 font-mono text-lg">
+                developer
+              </span>
               <span className="text-gray-500 font-mono text-lg">=</span>
               <span className="text-blue-400 font-mono text-lg">{"{"}</span>
             </motion.div>
@@ -110,17 +118,17 @@ export function Hero() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.6, duration: 0.6 }}
-              className="pl-8"
+              className="pl-14"
             >
               <div className="flex items-baseline gap-3 mb-2">
-                <span className="text-gray-500 font-mono">name:</span>
-                <span className="leading-snug text-4xl md:text-6xl lg:text-6xl font-bold bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent">
+                <span className="text-gray-500 font-mono text-lg">name:</span>
+                <span className="leading-snug text-2xl md:text-3xl lg:text-3xl font-bold bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent">
                   Tiago Santos
                 </span>
               </div>
               <div className="flex items-baseline gap-3">
-                <span className="text-gray-500 font-mono">role:</span>
-                <span className="text-2xl md:text-4xl lg:text-5xl font-light bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
+                <span className="text-gray-500 font-mono text-lg">role:</span>
+                <span className="text-3xl md:text-4xl lg:text-4xl font-light bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
                   {typedText}
                   <motion.span
                     animate={{ opacity: [1, 0] }}
@@ -135,11 +143,15 @@ export function Hero() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.8, duration: 0.6 }}
-              className="pl-8 flex items-start gap-3"
+              className="pl-14 flex items-start gap-3"
             >
-              <span className="text-gray-500 font-mono">bio:</span>
-              <p className="text-lg md:text-xl text-gray-400 max-w-2xl">
-                "Desenvolvedor de software focado em criar experiências digitais modernas, performáticas e escaláveis, combinando código limpo, design funcional e tecnologias atuais"
+              <span className="text-gray-500 font-mono text-lg">bio:</span>
+              <p className="text-lg text-justify text-gray-400 w-xl">
+                "Desenvolvedor de software especializado em conceber e
+                desenvolver soluções, acompanhando todo o ciclo de
+                desenvolvimento, desde a análise de requisitos, modelação do
+                domínio, arquitetura e implementação de aplicações
+                robustas, escaláveis e de alta qualidade."
               </p>
             </motion.div>
 
@@ -177,10 +189,11 @@ export function Hero() {
             <Button
               variant="outline"
               size="lg"
-              onClick={() => scrollToSection("contact")}
               className="border-cyan-500/50 hover:bg-cyan-500/10 hover:border-cyan-400"
             >
-              Entrar em Contacto
+              <a href="/cv.md" download rel="Download CV">
+                Download CV
+              </a>
             </Button>
           </motion.div>
 
@@ -192,9 +205,21 @@ export function Hero() {
             className="flex gap-6"
           >
             {[
-              { icon: Github, href: "https://github.com/tiago3milio", label: "GitHub" },
-              { icon: Linkedin, href: "https://linkedin.com/in/tiago-santos-LK", label: "LinkedIn" },
-              { icon: Mail, href: "mailto:tiagoemiliodsantos@gmail.com", label: "Email" },
+              {
+                icon: Github,
+                href: "https://github.com/tiago3milio",
+                label: "GitHub",
+              },
+              {
+                icon: Linkedin,
+                href: "https://linkedin.com/in/tiago-santos-LK",
+                label: "LinkedIn",
+              },
+              {
+                icon: Mail,
+                href: "mailto:tiagoemiliodsantos@gmail.com",
+                label: "Email",
+              },
             ].map(({ icon: Icon, href, label }) => (
               <motion.a
                 key={label}

@@ -100,7 +100,13 @@ function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : MESSAGES.genericError;
 }
 
-function ContactInfoCard({ info, index }: { info: ContactInfoItem; index: number }) {
+function ContactInfoCard({
+  info,
+  index,
+}: {
+  info: ContactInfoItem;
+  index: number;
+}) {
   return (
     <motion.div
       key={info.label}
@@ -121,7 +127,9 @@ function ContactInfoCard({ info, index }: { info: ContactInfoItem; index: number
               <info.icon className="h-5 w-5 text-white" />
             </motion.div>
             <div className="flex-1">
-              <p className="mb-1 font-mono text-xs text-gray-500">{info.label}</p>
+              <p className="mb-1 font-mono text-xs text-gray-500">
+                {info.label}
+              </p>
               {info.href ? (
                 <a
                   href={info.href}
@@ -179,7 +187,7 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="relative overflow-hidden py-32">
+    <section id="contact" className="relative overflow-hidden py-32 px-24">
       <div className="absolute top-1/2 left-1/2 h-[800px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-cyan-500/10 to-indigo-500/10 blur-[128px]" />
 
       <div className="container relative mx-auto px-4">
@@ -194,13 +202,13 @@ export function Contact() {
             <span className="font-mono text-sm text-cyan-400">04.</span>
             <div className="h-px flex-1 bg-gradient-to-r from-cyan-500/50 to-transparent" />
           </div>
-          <h2 className="mb-6 text-4xl font-bold md:text-5xl lg:text-6xl">
+          <h2 className="mb-6 text-3xl font-bold md:text-4xl lg:text-4xl">
             Vamos{" "}
             <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
               Conversar
             </span>
           </h2>
-          <p className="max-w-2xl text-lg text-gray-400">
+          <p className="max-w-2xl text-base text-gray-400">
             Tem um projeto em mente ou quer discutir uma oportunidade? Adoraria
             ouvir de si.
           </p>
@@ -217,10 +225,10 @@ export function Contact() {
             <div className="space-y-6">
               <div className="mb-8">
                 <h3 className="mb-3 text-xl font-semibold text-cyan-400">
-                  Informacoes de Contacto
+                  Informações de Contacto
                 </h3>
                 <p className="text-sm leading-relaxed text-gray-400">
-                  Disponivel para novos projetos e oportunidades. Respondo
+                  Disponível para novos projetos e oportunidades. Respondo
                   normalmente em 24 horas.
                 </p>
               </div>
@@ -277,7 +285,9 @@ export function Contact() {
                         })}
                       />
                       {errors.name && (
-                        <p className="text-sm text-red-400">{errors.name.message}</p>
+                        <p className="text-sm text-red-400">
+                          {errors.name.message}
+                        </p>
                       )}
                     </div>
 

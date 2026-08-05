@@ -1,12 +1,5 @@
 import { motion, useScroll, useTransform } from "motion/react";
-import {
-  Code2,
-  Palette,
-  Zap,
-  Users,
-  ShieldCheck,
-  Brain,
-} from "lucide-react";
+import { Code2, Palette, Zap, Users, ShieldCheck, Brain } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import image from "../assets/image.webp";
@@ -76,8 +69,7 @@ export function About() {
     <section
       id="about"
       ref={sectionRef}
-      className="py-32 relative overflow-hidden"
-      style={{ position: "relative" }}
+      className="py-32 relative overflow-hidden px-24"
     >
       {/* Background decoration */}
       <motion.div
@@ -155,32 +147,34 @@ export function About() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.8 }}
               >
-                <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+                <h2 className="text-3xl md:text-4xl lg:text-4xl font-bold mb-6">
                   Sobre{" "}
                   <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
                     Mim
                   </span>
                 </h2>
-                <div className="space-y-4 text-gray-400 leading-relaxed">
-                  <p>
-                    Olá! Sou um{" "}
-                    <span className="text-cyan-400 font-semibold">
-                      estudante de desenvolvimento de software{" "}
-                    </span>
-                    apaixonado por transformar ideias em soluções digitais
-                    funcionais, modernas e eficientes.
-                  </p>
-                  <p>
-                    Ao longo do meu percurso académico e profissional,
-                    desenvolvi competências em front-end, back-end e UI/UX
-                    design, aplicando esses conhecimentos em projetos práticos e
-                    soluções digitais estruturadas.
-                  </p>
-                  <p>
-                    Acredito que a tecnologia deve resolver problemas reais de
-                    forma simples e acessível. Por isso, procuro constantemente
-                    melhorar o meu código, explorar novas ferramentas e criar
-                    experiências úteis para os utilizadores.
+                <div className="space-y-4 text-gray-400  leading-relaxed">
+                  <p className="text-base text-justify">
+                    Sou desenvolvedor de software apaixonado por transformar
+                    problemas complexos em soluções simples, robustas e bem
+                    estruturadas. Acredito que um bom software começa muito
+                    antes da escrita de código, passando por uma análise cuidada
+                    dos requisitos, modelação do domínio e definição de uma
+                    arquitetura adequada.
+                    <br />
+                    <br />
+                    Ao longo dos projetos em que participei, desenvolvi
+                    competências em todas as fases do ciclo de desenvolvimento,
+                    desde o levantamento de requisitos até à implementação,
+                    testes e manutenção. Valorizo código limpo, boas práticas de
+                    engenharia de software e a criação de aplicações escaláveis,
+                    fáceis de manter e orientadas às necessidades do utilizador.
+                    <br />
+                    <br />
+                    Estou sempre à procura de evoluir tecnicamente e de aprender
+                    novas tecnologias, metodologias e arquiteturas que me
+                    permitam criar soluções cada vez mais eficientes e
+                    sustentáveis.
                   </p>
                 </div>
               </motion.div>
