@@ -20,9 +20,6 @@ const Footer = lazy(async () => ({
 const Navigation = lazy(async () => ({
   default: (await import("./components/Navigation")).Navigation,
 }));
-const CustomCursor = lazy(async () => ({
-  default: (await import("./components/CustomCursor")).CustomCursor,
-}));
 
 type SectionPlaceholderProps = {
   id: string;
@@ -68,10 +65,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-black text-white">
-      <Suspense fallback={null}>
-        {showEnhancements ? <CustomCursor /> : null}
-      </Suspense>
-
       <Header />
 
       <Suspense fallback={null}>
