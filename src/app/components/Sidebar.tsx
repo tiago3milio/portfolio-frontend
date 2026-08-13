@@ -4,7 +4,6 @@ import type { User } from "../../types/user";
 import {
   GridIcon,
   FolderIcon,
-  UserIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
 } from "./icons";
@@ -25,11 +24,6 @@ const NAV_ITEMS = [
     label: "Projetos",
     path: "/admin/projects",
     icon: FolderIcon,
-  },
-  {
-    label: "Perfil",
-    path: "/admin/profile",
-    icon: UserIcon,
   },
 ];
 

@@ -3,6 +3,7 @@ import { Outlet } from "react-router";
 
 import Sidebar from "../../components/Sidebar";
 import { useUser } from "../../../hooks/useUser";
+import Topbar from "../../components/Topbar";
 
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -36,7 +37,11 @@ export default function AdminLayout() {
           ${sidebarOpen ? "ml-64" : "ml-20"}
         `}
       >
-        <Outlet />
+        <Topbar />
+
+        <div className="p-7">
+          <Outlet />
+        </div>
       </main>
     </div>
   );
