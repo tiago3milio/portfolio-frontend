@@ -15,11 +15,20 @@ import {
   CardHeader,
   CardTitle,
 } from "../../components/ui/card";
+import { useProjects } from "../../../hooks/useProjects";
 
 export default function DashboardPage() {
   const navigate = useNavigate();
 
   const { data: user } = useUser();
+
+  const { data: projects = [], isLoading } = useProjects();
+
+  const totalProjects = projects.length;
+
+  const featuredProjects = projects.filter(
+    (project) => project.featured,
+  ).length;
 
   const firstName = user?.name?.split(" ")[0] ?? "Utilizador";
 
@@ -47,8 +56,8 @@ export default function DashboardPage() {
             </h1>
 
             <p className="mt-3 max-w-2xl text-sm leading-6 text-[#8b91a8]">
-              Bem-vindo ao painel administrativo. Aqui podes gerir
-              os projetos e as informações do teu portfolio.
+              Bem-vindo ao painel administrativo. Aqui podes gerir os projetos e
+              as informações do teu portfolio.
             </p>
 
             <div className="mt-6 flex flex-wrap gap-3">
@@ -68,7 +77,6 @@ export default function DashboardPage() {
                 "
               >
                 <BsFolderPlus className="h-4 w-4" />
-
                 Novo projeto
               </button>
 
@@ -89,7 +97,6 @@ export default function DashboardPage() {
                 "
               >
                 <BsGear className="h-4 w-4" />
-
                 Editar perfil
               </button>
             </div>
@@ -99,32 +106,18 @@ export default function DashboardPage() {
 
       {/* Stats */}
       <section>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-2">
           <StatCard
             title="Projetos"
-            value="0"
+            value={isLoading ? "..." : String(totalProjects)}
             description="Total de projetos"
             icon={<BsFolder />}
           />
 
           <StatCard
-            title="Publicados"
-            value="0"
-            description="Projetos visíveis"
-            icon={<BsArrowUpRight />}
-          />
-
-          <StatCard
-            title="Rascunhos"
-            value="0"
-            description="Projetos em desenvolvimento"
-            icon={<BsGraphUpArrow />}
-          />
-
-          <StatCard
-            title="Visibilidade"
-            value="0%"
-            description="Projetos publicados"
+            title="Em destaque"
+            value={isLoading ? "..." : String(featuredProjects)}
+            description="Projetos destacados"
             icon={<BsArrowUpRight />}
           />
         </div>
@@ -145,7 +138,48 @@ export default function DashboardPage() {
           </CardHeader>
 
           <CardContent className="p-6">
-            <EmptyProjects />
+            <CardContent className="p-6">
+              {isLoading ? (
+                <p className="text-sm text-[#626a82]">Carregando projetos...</p>
+              ) : projects.length === 0 ? (
+                <EmptyProjects />
+              ) : (
+                <div className="space-y-3">
+                  {projects.slice(0, 5).map((project) => (
+                    <div
+                      key={project.id}
+                      className="flex items-center gap-4 rounded-xl border border-[#1e2230] bg-[#10131a] p-3"
+                    >
+                      <div className="h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-[#181b24]">
+                        {project.thumbnail && (
+                          <img
+                            src={project.thumbnail}
+                            alt={project.title}
+                            className="h-full w-full object-cover"
+                          />
+                        )}
+                      </div>
+
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-white">
+                          {project.title}
+                        </p>
+
+                        <p className="mt-1 truncate text-xs text-[#626a82]">
+                          {project.description}
+                        </p>
+                      </div>
+
+                      {project.featured && (
+                        <span className="ml-auto shrink-0 rounded-full bg-violet-500/10 px-2 py-1 text-[10px] font-medium text-violet-400">
+                          Destaque
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
           </CardContent>
         </Card>
 
@@ -198,17 +232,13 @@ function StatCard({
       <CardContent className="p-5">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-sm text-[#7d849d]">
-              {title}
-            </p>
+            <p className="text-sm text-[#7d849d]">{title}</p>
 
             <p className="mt-2 text-3xl font-semibold tracking-tight text-white">
               {value}
             </p>
 
-            <p className="mt-1 text-xs text-[#5f667d]">
-              {description}
-            </p>
+            <p className="mt-1 text-xs text-[#5f667d]">{description}</p>
           </div>
 
           <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-violet-500/10 bg-violet-500/10 text-violet-400">
@@ -251,13 +281,9 @@ function QuickAction({
       </div>
 
       <div className="min-w-0">
-        <p className="text-sm font-medium text-[#d7dae5]">
-          {title}
-        </p>
+        <p className="text-sm font-medium text-[#d7dae5]">{title}</p>
 
-        <p className="mt-0.5 text-xs text-[#626a82]">
-          {description}
-        </p>
+        <p className="mt-0.5 text-xs text-[#626a82]">{description}</p>
       </div>
     </button>
   );
