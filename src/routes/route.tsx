@@ -3,6 +3,9 @@ import Login from "../app/pages/auth/login";
 import Dashboard from "../app/pages/admin/dashboard";
 import { ProtectedRoute } from "./protectedRoute";
 import App from "../app/App";
+import AdminLayout from "../app/pages/admin/adminLayout";
+import ProfilePage from "../app/pages/admin/profilePage";
+import ProjectsPage from "../app/pages/admin/projectPage";
 
 export const router = createBrowserRouter([
   {
@@ -18,7 +21,21 @@ export const router = createBrowserRouter([
     children: [
       {
         path: "/admin",
-        element: <Dashboard />,
+        element: <AdminLayout />,
+        children: [
+          {
+            index: true,
+            element: <Dashboard />,
+          },
+          {
+            path: "/admin/projects",
+            element: <ProjectsPage />,
+          },
+          {
+            path: "/admin/profile",
+            element: <ProfilePage />,
+          }
+        ],
       },
     ],
   },

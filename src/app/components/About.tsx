@@ -1,7 +1,6 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import { Code2, Palette, Zap, Users, ShieldCheck, Brain } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
-import { ImageWithFallback } from "./figma/ImageWithFallback";
 import image from "../assets/image.webp";
 import { useRef } from "react";
 
@@ -107,7 +106,7 @@ export function About() {
                 <div className="relative">
                   <div className="relative rounded-2xl overflow-hidden border-4 border-black bg-gradient-to-br from-gray-900 to-black">
                     {/* Example with Unsplash image - Replace with your actual photo */}
-                    <ImageWithFallback
+                    <img
                       src={image}
                       alt="Tiago Santos - Software Developer"
                       className="w-full h-full object-cover"

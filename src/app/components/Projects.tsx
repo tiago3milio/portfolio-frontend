@@ -3,7 +3,6 @@ import { ExternalLink, Github, Star } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
-import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useState } from "react";
 
 interface ProjectCardProps {
@@ -94,11 +93,6 @@ function ProjectCard({ project, index }: ProjectCardProps) {
           )}
 
           <div className="relative overflow-hidden h-56" style={{ transform: "translateZ(20px)" }}>
-            <ImageWithFallback
-              src={project.image}
-              alt={project.title}
-              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-            />
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-60" />
 
             {/* Overlay info on hover */}
