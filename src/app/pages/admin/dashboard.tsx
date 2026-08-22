@@ -3,7 +3,6 @@ import {
   BsFolder,
   BsFolderPlus,
   BsGear,
-  BsGraphUpArrow,
 } from "react-icons/bs";
 import { useNavigate } from "react-router";
 

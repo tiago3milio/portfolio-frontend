@@ -1,21 +1,27 @@
-import { useProjects } from "../../../hooks/useProjects";
+import { useState } from "react";
+import { Plus } from "lucide-react";
 import { ProjectCard } from "../../components/ProjectCard";
+import ProjectModal from "../../components/ProjectModal";
+import { useProjects } from "../../../hooks/useProjects";
+import { Button } from "../../components/ui/button";
+import { useMutation } from "@tanstack/react-query";
+import { createProject } from "../../../api/projects";
 
 export default function ProjectsPage() {
-  const { data: projects = [], isLoading, isError } = useProjects();
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const createProjectMutation = useMutation({
+    mutationFn: createProject,
+  });
+
+  const { data: projects, isLoading, isError } = useProjects();
 
   if (isLoading) {
     return (
       <section>
         <h1 className="text-2xl font-semibold text-white">Projetos</h1>
 
-        <p className="mt-2 text-sm text-slate-500">
-          Gestão dos projetos do portfolio.
-        </p>
-
-        <div className="mt-8 flex min-h-48 items-center justify-center rounded-xl border border-[#1e2230] bg-[#13161e]">
-          <p className="text-sm text-slate-500">Carregando projetos...</p>
-        </div>
+        <p className="mt-2 text-sm text-slate-500">A carregar projetos...</p>
       </section>
     );
   }
@@ -25,61 +31,77 @@ export default function ProjectsPage() {
       <section>
         <h1 className="text-2xl font-semibold text-white">Projetos</h1>
 
-        <p className="mt-2 text-sm text-slate-500">
-          Gestão dos projetos do portfolio.
+        <p className="mt-2 text-sm text-red-400">
+          Não foi possível carregar os projetos.
         </p>
-
-        <div className="mt-8 rounded-xl border border-red-500/20 bg-red-500/5 p-6">
-          <p className="text-sm text-red-400">
-            Não foi possível carregar os projetos.
-          </p>
-        </div>
       </section>
     );
   }
 
   return (
-    <section>
-      <div className="flex items-end justify-between">
-        <button
-          type="button"
-          className="
-            inline-flex items-center gap-2
-            rounded-xl
-            bg-gradient-to-r from-violet-500 to-indigo-500
-            px-4 py-2.5
-            text-sm font-medium text-white
-            transition
-            hover:from-violet-600
-            hover:to-indigo-600
-          "
-        >
-          + Novo projeto
-        </button>
-      </div>
-
-      {isLoading && (
-        <p className="mt-8 text-sm text-slate-400">A carregar projetos...</p>
-      )}
-
-      {isError && (
-        <p className="mt-8 text-sm text-red-400">
-          Não foi possível carregar os projetos.
-        </p>
-      )}
-
-      {!isLoading && !isError && (
-        <div className="mt-8 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-          {projects.map((project, index) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={index}
-              admin
-            />
-          ))}
+    <>
+      <section>
+        {/* Header */}
+        <div className="mb-8 flex gap-4 justify-end">
+          <Button
+            onClick={() => setModalOpen(true)}
+            className="
+              w-full
+              bg-gradient-to-r
+              from-cyan-500
+              to-blue-500
+              hover:from-cyan-600
+              hover:to-indigo-600
+              sm:w-auto
+            "
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Novo projeto
+          </Button>
         </div>
-      )}
-    </section>
+
+        {/* Projects */}
+        {projects && projects.length > 0 ? (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {projects.map((project, index) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                index={index}
+                admin
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-6 py-16 text-center">
+            <p className="text-sm text-slate-400">
+              Ainda não existem projetos.
+            </p>
+
+            <Button
+              onClick={() => setModalOpen(true)}
+              className="mt-4 bg-gradient-to-r from-cyan-500 to-blue-500"
+            >
+              Criar primeiro projeto
+            </Button>
+          </div>
+        )}
+      </section>
+
+      <ProjectModal
+        open={modalOpen}
+        isSubmitting={createProjectMutation.isPending}
+        onClose={() => setModalOpen(false)}
+        onSubmit={(data) => {
+          createProjectMutation.mutate({
+            ...data,
+            technologies: data.technologies
+              .split(",")
+              .map((technology) => technology.trim())
+              .filter(Boolean),
+          });
+        }}
+      />
+    </>
   );
 }
