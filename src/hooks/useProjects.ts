@@ -3,7 +3,9 @@ import {
   createProject,
   deleteProject,
   getProjects,
+  removeProjectThumbnail,
   updateProject,
+  uploadProjectThumbnail,
 } from "../api/projects";
 import type { CreateProjectDTO, UpdateProjectDTO } from "../types/project";
 
@@ -46,5 +48,23 @@ export function useProjectMutations() {
       }),
   });
 
-  return { create, update, remove };
+  const removeThumbnail = useMutation({
+    mutationFn: (id: string) => removeProjectThumbnail(id),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ["projects"],
+      }),
+  });
+
+  const upload = useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File }) =>
+      uploadProjectThumbnail(id, file),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["projects"],
+      });
+    },
+  });
+
+  return { create, update, remove, upload, removeThumbnail };
 }

@@ -14,6 +14,7 @@ export type Project = {
 };
 
 export type CreateProjectDTO = {
+  id?:string;
   title: string;
   slug: string;
   description: string;

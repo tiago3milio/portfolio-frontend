@@ -1,10 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Code2,
   ExternalLink,
   FileText,
   FolderKanban,
   Github,
+  Image as ImageIcon,
   Link2,
   Star,
   X,
@@ -14,12 +15,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Button } from "./ui/button";
 import { projectSchema, type ProjectFormData } from "../schemas/project-schema";
+import type { Project } from "../../types/project";
 
 interface ProjectModalProps {
   open: boolean;
   onClose: () => void;
   onSubmit: (data: ProjectFormData) => void;
   isSubmitting?: boolean;
+  initialData?: Project | null; // Support para edição
 }
 
 const inputClass =
@@ -87,7 +90,11 @@ export default function ProjectModal({
   onClose,
   onSubmit,
   isSubmitting = false,
+  initialData,
 }: ProjectModalProps) {
+  const isEditing = Boolean(initialData);
+  const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(null);
+
   const {
     register,
     handleSubmit,
@@ -106,15 +113,62 @@ export default function ProjectModal({
       demoUrl: "",
       technologies: "",
       featured: false,
+      thumbnail: undefined,
     },
   });
 
   const title = watch("title");
 
-  useEffect(() => {
-    if (!open) reset();
-  }, [open, reset]);
+  const thumbnail = watch("thumbnail");
 
+  const thumbnailFile =
+    thumbnail instanceof FileList && thumbnail.length > 0 ? thumbnail[0] : null;
+
+  useEffect(() => {
+    if (!thumbnailFile) {
+      setThumbnailPreview(null);
+      return;
+    }
+
+    const url = URL.createObjectURL(thumbnailFile);
+    setThumbnailPreview(url);
+
+    return () => URL.revokeObjectURL(url);
+  }, [thumbnailFile]);
+
+  // Atualiza os campos ao abrir o modal para editar ou criar
+  useEffect(() => {
+    if (open) {
+      if (initialData) {
+        reset({
+          title: initialData.title || "",
+          slug: initialData.slug || "",
+          description: initialData.description || "",
+          content: initialData.content || "",
+          gitHubUrl: initialData.gitHubUrl || "",
+          demoUrl: initialData.demoUrl || "",
+          // Converte o array de tecnologias volta para string separada por vírgula
+          technologies: Array.isArray(initialData.technologies)
+            ? initialData.technologies.join(", ")
+            : "",
+          featured: initialData.featured || false,
+        });
+      } else {
+        reset({
+          title: "",
+          slug: "",
+          description: "",
+          content: "",
+          gitHubUrl: "",
+          demoUrl: "",
+          technologies: "",
+          featured: false,
+        });
+      }
+    }
+  }, [open, initialData, reset]);
+
+  // Gera o slug automaticamente com base no título
   useEffect(() => {
     setValue("slug", title ? slugify(title) : "");
   }, [title, setValue]);
@@ -133,7 +187,7 @@ export default function ProjectModal({
       <div className="relative z-10 flex max-h-[95vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#10131a] shadow-[0_25px_80px_rgba(0,0,0,0.55)]">
         <div className="pointer-events-none absolute -right-32 -top-32 h-64 w-64 rounded-full bg-cyan-500/10 blur-3xl" />
 
-        {/* Header */}
+        {/* Header Dinâmico */}
         <div className="relative flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-500/20 bg-cyan-500/10">
@@ -141,10 +195,12 @@ export default function ProjectModal({
             </div>
             <div className="min-w-0">
               <h2 className="truncate text-lg font-semibold text-white">
-                Novo projeto
+                {isEditing ? "Editar projeto" : "Novo projeto"}
               </h2>
               <p className="mt-0.5 truncate text-xs text-slate-500">
-                Adicione um novo projeto ao seu portfolio.
+                {isEditing
+                  ? "Atualize as informações do projeto."
+                  : "Adicione um novo projeto ao seu portfolio."}
               </p>
             </div>
           </div>
@@ -276,6 +332,57 @@ export default function ProjectModal({
                 />
               </Field>
 
+              {/*Componente para upload de thumbnail */}
+              <Field
+                label="Thumbnail"
+                icon={<ImageIcon className="h-4 w-4" />}
+                error={errors.thumbnail?.message}
+                hint="JPG, PNG ou WebP. Máximo 5MB."
+              >
+                <label className="group relative block cursor-pointer overflow-hidden rounded-xl border border-dashed border-white/10 bg-white/[0.03] transition hover:border-cyan-500/40 hover:bg-cyan-500/[0.03]">
+                  {thumbnailPreview ? (
+                    <div className="relative h-52 w-full">
+                      <img
+                        src={thumbnailPreview}
+                        alt="Preview da thumbnail"
+                        className="h-full w-full object-cover"
+                      />
+
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition group-hover:opacity-100">
+                        <span className="rounded-lg border border-white/10 bg-black/40 px-4 py-2 text-sm text-white backdrop-blur-sm">
+                          Alterar imagem
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex min-h-52 flex-col items-center justify-center px-6 text-center">
+                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-500/10">
+                        <ImageIcon className="h-6 w-6 text-cyan-400" />
+                      </div>
+
+                      <p className="text-sm font-medium text-slate-200">
+                        Selecionar imagem
+                      </p>
+
+                      <p className="mt-1 text-xs text-slate-500">
+                        Clique para escolher uma imagem
+                      </p>
+
+                      <p className="mt-2 text-[11px] text-slate-600">
+                        JPG, PNG ou WebP · Máx. 5MB
+                      </p>
+                    </div>
+                  )}
+
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    {...register("thumbnail")}
+                    className="sr-only"
+                  />
+                </label>
+              </Field>
+
               {/* Featured */}
               <label className="group flex cursor-pointer items-center gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-yellow-500/20 hover:bg-yellow-500/[0.03]">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-yellow-500/10">
@@ -298,7 +405,7 @@ export default function ProjectModal({
             </div>
           </div>
 
-          {/* Footer */}
+          {/* Footer Dinâmico */}
           <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-white/10 bg-[#10131a] px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
             <Button
               type="button"
@@ -314,7 +421,13 @@ export default function ProjectModal({
               disabled={isSubmitting}
               className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 shadow-lg shadow-cyan-500/10 transition hover:from-cyan-600 hover:to-indigo-600 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
-              {isSubmitting ? "A criar..." : "Criar projeto"}
+              {isSubmitting
+                ? isEditing
+                  ? "A guardar..."
+                  : "A criar..."
+                : isEditing
+                  ? "Guardar alterações"
+                  : "Criar projeto"}
             </Button>
           </div>
         </form>

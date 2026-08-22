@@ -28,11 +28,24 @@ export async function updateProject(
   id: string,
   project: UpdateProjectDTO,
 ): Promise<Project> {
-  const { data } = await api.patch<Project>(`/projects/${id}`, project);
+  const { data } = await api.patch<Project>(`/projects/update/${id}`, project);
 
   return data;
 }
 
 export async function deleteProject(id: string): Promise<void> {
-  await api.delete(`/projects/${id}`);
+  await api.delete(`/projects/delete/${id}`);
+}
+
+export async function uploadProjectThumbnail(id: string, file: File) {
+  const formData = new FormData();
+
+  formData.append("thumbnail", file);
+  const { data } = await api.patch<Project>(`/projects/upload/${id}`, formData);
+
+  return data;
+}
+
+export async function removeProjectThumbnail(id: string) {
+  await api.delete(`/projects/remove/${id}`);
 }

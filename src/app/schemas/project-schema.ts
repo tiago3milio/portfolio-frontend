@@ -35,6 +35,21 @@ export const projectSchema = z.object({
     .string()
     .min(1, "Adicione pelo menos uma tecnologia."),
 
+   thumbnail: z
+    .custom<FileList>()
+    .optional()
+    .refine(
+      (files) => !files || files.length === 0 || files[0].size <= 5 * 1024 * 1024,
+      "A imagem deve ter no máximo 5MB.",
+    )
+    .refine(
+      (files) =>
+        !files ||
+        files.length === 0 ||
+        ["image/jpeg", "image/png", "image/webp"].includes(files[0].type),
+      "A imagem deve ser JPG, PNG ou WebP.",
+    ),
+
   featured: z.boolean(),
 });
 
