@@ -8,7 +8,7 @@ import { Button } from "../../components/ui/button";
 import type { CreateProjectDTO, Project } from "../../../types/project";
 
 type ProjectFormData = Omit<CreateProjectDTO, "technologies"> & {
-  technologies: string;
+  technologies: string | string[];
   thumbnail?: FileList | File;
 };
 
@@ -16,19 +16,24 @@ export default function ProjectsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  // Hook da query de busca
   const { data: projects, isLoading, isError } = useProjects();
-
-  // Custom hook com as mutations
-  const { create, update, remove, upload, removeThumbnail } =
-    useProjectMutations();
+  const { create, update, remove, upload, removeThumbnail } = useProjectMutations();
 
   // Handler para submeter (Criar ou Editar)
   const handleSubmitProject = async (formData: ProjectFormData) => {
-    //Extraia o thumbnail para NÃO enviar no JSON do projeto
     const { thumbnail, ...projectFields } = formData;
 
-    //Monte a DTO apenas com os campos de dados (sem o File do thumbnail)
+    // Tratamento seguro para technologies (Array ou String)
+    let formattedTechnologies: string[] = [];
+    if (Array.isArray(projectFields.technologies)) {
+      formattedTechnologies = projectFields.technologies;
+    } else if (typeof projectFields.technologies === "string") {
+      formattedTechnologies = projectFields.technologies
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
+    }
+
     const formattedData: CreateProjectDTO = {
       title: projectFields.title,
       slug: projectFields.slug,
@@ -37,17 +42,11 @@ export default function ProjectsPage() {
       gitHubUrl: projectFields.gitHubUrl,
       demoUrl: projectFields.demoUrl,
       featured: projectFields.featured,
-      technologies: projectFields.technologies
-        ? projectFields.technologies
-            .split(",")
-            .map((t) => t.trim())
-            .filter(Boolean)
-        : [],
+      technologies: formattedTechnologies,
     };
 
-    //Trate a extração do ficheiro com segurança
-    let fileToUpload: File | undefined = undefined;
-
+    // Extração do ficheiro de imagem
+    let fileToUpload: File | undefined;
     if (typeof window !== "undefined" && thumbnail instanceof FileList) {
       fileToUpload = thumbnail[0];
     } else if (typeof window !== "undefined" && thumbnail instanceof File) {
@@ -57,70 +56,41 @@ export default function ProjectsPage() {
     try {
       if (selectedProject) {
         // --- EDIÇÃO ---
-        await update.mutateAsync({
-          id: selectedProject.id,
-          project: formattedData,
-        });
-
+        await update.mutateAsync({ id: selectedProject.id, project: formattedData });
         if (fileToUpload) {
-          await upload.mutateAsync({
-            id: selectedProject.id,
-            file: fileToUpload,
-          });
+          await upload.mutateAsync({ id: selectedProject.id, file: fileToUpload });
         }
-
         toast.success("Projeto atualizado com sucesso!");
       } else {
         // --- CRIAÇÃO ---
-        // Envia apenas os dados limpos sem o campo thumbnail no corpo da requisição JSON
         const newProject = await create.mutateAsync(formattedData);
-
-        // Envia a imagem separadamente para a rota de upload do Fastify usando o ID gerado
         if (newProject?.id && fileToUpload) {
           await upload.mutateAsync({ id: newProject.id, file: fileToUpload });
         }
-
         toast.success("Projeto criado com sucesso!");
       }
 
       handleCloseModal();
     } catch (error: unknown) {
       const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Ocorreu um erro ao processar os dados.";
-
-      toast.error("Erro ao guardar projeto", {
-        description: errorMessage,
-      });
+        error instanceof Error ? error.message : "Ocorreu um erro ao processar os dados.";
+      toast.error("Erro ao guardar projeto", { description: errorMessage });
     }
   };
 
   // Handler para apagar
   const handleDelete = async (id: string) => {
-    if (confirm("Tem a certeza que deseja eliminar este projeto?")) {
-      await removeThumbnail.mutateAsync(id, {
-        onSuccess: () => {
-          toast.success("Imagem eliminada do servidor!");
-        },
-        onError: (error) => {
-          toast.error("Erro ao eliminar imagem no servidor", {
-            description: error.message,
-          });
-        },
-      });
+    if (!confirm("Tem a certeza que deseja eliminar este projeto?")) return;
 
-      await remove.mutateAsync(id, {
-        onSuccess: () => {
-          toast.success("Projeto eliminado com sucesso!");
-        },
-        onError: (error) => {
-          toast.error("Erro ao eliminar projeto", {
-            description: error.message,
-          });
-        },
-      });
-    }
+    await removeThumbnail.mutateAsync(id, {
+      onSuccess: () => toast.success("Imagem eliminada do servidor!"),
+      onError: (error) => toast.error("Erro ao eliminar imagem no servidor", { description: error.message }),
+    });
+
+    await remove.mutateAsync(id, {
+      onSuccess: () => toast.success("Projeto eliminado com sucesso!"),
+      onError: (error) => toast.error("Erro ao eliminar projeto", { description: error.message }),
+    });
   };
 
   const handleEdit = (project: Project) => {
@@ -153,18 +123,11 @@ export default function ProjectsPage() {
       </div>
 
       {/* Estados de UI */}
-      {isLoading && (
-        <p className="mt-2 text-sm text-slate-500">A carregar projetos...</p>
-      )}
-
-      {isError && (
-        <p className="mt-2 text-sm text-red-400">
-          Não foi possível carregar os projetos.
-        </p>
-      )}
+      {isLoading && <p className="mt-2 text-sm text-slate-500">A carregar projetos...</p>}
+      {isError && <p className="mt-2 text-sm text-red-400">Não foi possível carregar os projetos.</p>}
 
       {/* Lista de Projetos */}
-      {!isLoading && !isError && projects && projects.length > 0 && (
+      {!isLoading && !isError && Array.isArray(projects) && projects.length > 0 && (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {projects.map((project, index) => (
             <ProjectCard
