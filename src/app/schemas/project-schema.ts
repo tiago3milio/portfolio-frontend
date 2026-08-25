@@ -32,8 +32,11 @@ export const projectSchema = z.object({
     .or(z.literal("")),
 
   technologies: z
-    .string()
-    .min(1, "Adicione pelo menos uma tecnologia."),
+    .union([z.string(), z.array(z.string())])
+    .refine(
+      (val) => (Array.isArray(val) ? val.length > 0 : val.trim().length > 0),
+      "Adicione pelo menos uma tecnologia."
+    ),
 
    thumbnail: z
     .custom<FileList>()
