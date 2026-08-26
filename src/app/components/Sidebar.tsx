@@ -27,11 +27,7 @@ const NAV_ITEMS = [
   },
 ];
 
-export default function Sidebar({
-  open,
-  onToggle,
-  profile,
-}: SidebarProps) {
+export default function Sidebar({ open, onToggle, profile }: SidebarProps) {
   return (
     <aside
       className={`
@@ -45,17 +41,9 @@ export default function Sidebar({
       {/* Perfil */}
       <div className="flex items-center gap-3 border-b border-slate-800 p-4">
         <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600">
-          {profile.avatarUrl ? (
-            <img
-              src={profile.avatarUrl}
-              alt={profile.name}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center font-semibold text-white">
-              {profile.name.charAt(0).toUpperCase()}
-            </div>
-          )}
+          <div className="flex h-full w-full items-center justify-center font-semibold text-white">
+            {profile.name.charAt(0).toUpperCase()}
+          </div>
         </div>
 
         {open && (
@@ -64,9 +52,7 @@ export default function Sidebar({
               {profile.name}
             </p>
 
-            <p className="text-xs uppercase text-slate-500">
-              {profile.role}
-            </p>
+            <p className="text-xs uppercase text-slate-500">{profile.role}</p>
           </div>
         )}
       </div>

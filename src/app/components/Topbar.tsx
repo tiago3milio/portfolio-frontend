@@ -38,7 +38,7 @@ export default function Topbar() {
   const handleLogout = () => {
     removeToken();
 
-    navigate("/login", {
+    navigate("/auth/login", {
       replace: true,
     });
   };
