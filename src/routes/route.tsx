@@ -6,6 +6,8 @@ import App from "../app/App";
 import AdminLayout from "../app/pages/admin/adminLayout";
 import ProfilePage from "../app/pages/admin/profilePage";
 import ProjectsPage from "../app/pages/admin/projectPage";
+import ForgotPasswordPage from "../app/pages/auth/forgot-password";
+import ResetPasswordPage from "../app/pages/auth/reset-password";
 
 export const router = createBrowserRouter([
   {
@@ -16,6 +18,8 @@ export const router = createBrowserRouter([
     path: "/login",
     element: <Login />,
   },
+  { path: "/forgot-password", element: <ForgotPasswordPage /> },
+  { path: "/reset-password", element: <ResetPasswordPage /> },
   {
     element: <ProtectedRoute />,
     children: [
@@ -34,7 +38,7 @@ export const router = createBrowserRouter([
           {
             path: "/admin/profile",
             element: <ProfilePage />,
-          }
+          },
         ],
       },
     ],
