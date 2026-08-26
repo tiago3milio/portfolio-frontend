@@ -10,8 +10,8 @@ import { resetPassword } from "../../../api/auth";
 import { Button } from "../../components/ui/button";
 
 const fieldBase =
-  "flex h-12 items-center gap-3 rounded-xl border px-4 text-slate-400 transition focus-within:border-blue-200 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-100";
-
+  "flex h-12 items-center gap-3 rounded-xl border px-4 text-slate-400 transition focus-within:border-cyan-500 focus-within:bg-slate-900 focus-within:ring-4 focus-within:ring-cyan-500/20";
+  
 export default function ResetPasswordPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [searchParams] = useSearchParams();
@@ -82,7 +82,7 @@ export default function ResetPasswordPage() {
                   id="password"
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
-                  className="h-full w-full border-0 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500"
+                  className="h-full w-full border-0 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-900"
                   {...register("password", {
                     required: "A palavra-passe é obrigatória",
                     minLength: { value: 8, message: "Mínimo de 6 caracteres" },

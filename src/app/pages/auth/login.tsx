@@ -19,7 +19,7 @@ import { Button } from "../../components/ui/button";
 import type { LoginSchemaDTO } from "../../schemas/auth-schema";
 
 const fieldBase =
-  "flex h-12 items-center gap-3 rounded-xl border px-4 text-slate-400 transition focus-within:border-blue-200 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-100";
+  "flex h-12 items-center gap-3 rounded-xl border px-4 text-slate-400 transition focus-within:border-cyan-500 focus-within:bg-slate-900 focus-within:ring-4 focus-within:ring-cyan-500/20";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -84,15 +84,14 @@ export default function LoginPage() {
                 Email
               </label>
               <div
-                className={`${fieldBase} ${errors.email ? "border-red-200 bg-red-50/70" : "border-transparent bg-slate-100"}`}
+                className={`${fieldBase} ${errors.email ? "border-red-500/50 bg-red-950/20" : "border-slate-800 bg-slate-950"}`}
               >
                 <BsEnvelope className="h-4 w-4 shrink-0" />
                 <input
                   id="email"
                   type="email"
-                  autoComplete="username"
                   placeholder="seu@email.com"
-                  className="h-full w-full border-0 bg-transparent text-sm text-slate-700 outline-none placeholder:text-sm placeholder:text-slate-400"
+                  className="h-full w-full border-0 bg-transparent text-sm text-slate-100 outline-none placeholder:text-sm placeholder:text-slate-900"
                   {...register("email")}
                 />
               </div>
@@ -111,15 +110,14 @@ export default function LoginPage() {
                 Palavra-passe
               </label>
               <div
-                className={`${fieldBase} ${errors.password ? "border-red-200 bg-red-50/70" : "border-transparent bg-slate-100"}`}
+                className={`${fieldBase} ${errors.password ? "border-red-500/50 bg-red-950/20" : "border-slate-800 bg-slate-950"}`}
               >
                 <BsLock className="h-4 w-4 shrink-0" />
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
                   placeholder="Palavra-passe"
-                  className="h-full w-full border-0 bg-transparent text-sm text-slate-700 outline-none placeholder:text-sm placeholder:text-slate-400"
+                  className="h-full w-full border-0 bg-transparent text-sm text-slate-100 outline-none placeholder:text-sm placeholder:text-slate-900"
                   {...register("password")}
                 />
                 <button

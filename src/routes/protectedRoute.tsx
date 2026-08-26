@@ -6,7 +6,7 @@ export function ProtectedRoute() {
   const { isLoading, isError } = useUser();
 
   if (!getToken()) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/auth/login" replace />;
   }
 
   if (isLoading) {
@@ -14,7 +14,7 @@ export function ProtectedRoute() {
   }
 
   if (isError) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/auth/login" replace />;
   }
 
   return <Outlet />;

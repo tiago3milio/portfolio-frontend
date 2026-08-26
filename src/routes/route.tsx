@@ -8,12 +8,14 @@ import ProfilePage from "../app/pages/admin/profilePage";
 import ProjectsPage from "../app/pages/admin/projectPage";
 import ForgotPasswordPage from "../app/pages/auth/forgot-password";
 import ResetPasswordPage from "../app/pages/auth/reset-password";
+import NotFoundPage from "../app/pages/NotFound-page";
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
   },
+  { path: "*", element: <NotFoundPage /> },
   {
     path: "/auth/login",
     element: <Login />,

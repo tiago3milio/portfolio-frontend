@@ -10,8 +10,8 @@ import { requestPasswordReset } from "../../../api/auth";
 import { Button } from "../../components/ui/button";
 
 const fieldBase =
-  "flex h-12 items-center gap-3 rounded-xl border px-4 text-slate-400 transition focus-within:border-blue-200 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-100";
-
+  "flex h-12 items-center gap-3 rounded-xl border px-4 text-slate-400 transition focus-within:border-cyan-500 focus-within:bg-slate-900 focus-within:ring-4 focus-within:ring-cyan-500/20";
+  
 interface ForgotPasswordFormData {
   email: string;
 }
