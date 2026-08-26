@@ -15,11 +15,11 @@ export const router = createBrowserRouter([
     element: <App />,
   },
   {
-    path: "/login",
+    path: "/auth/login",
     element: <Login />,
   },
-  { path: "/forgot-password", element: <ForgotPasswordPage /> },
-  { path: "/reset-password", element: <ResetPasswordPage /> },
+  { path: "/auth/forgot-password", element: <ForgotPasswordPage /> },
+  { path: "/auth/reset-password", element: <ResetPasswordPage /> },
   {
     element: <ProtectedRoute />,
     children: [

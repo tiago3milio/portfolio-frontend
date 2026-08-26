@@ -156,7 +156,7 @@ export default function LoginPage() {
                 <span className="text-sm">Lembrar-me</span>
               </label>
               <Link
-                to="/forgot-password"
+                to="/auth/forgot-password"
                 className="text-blue-600 text-sm transition hover:text-blue-700"
               >
                 Esqueceu-se da palavra-passe?
