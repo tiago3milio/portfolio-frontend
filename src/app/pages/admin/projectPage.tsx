@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
-import { ProjectCard } from "../../components/ProjectCard";
-import ProjectModal from "../../components/ProjectModal";
+import { ProjectCard } from "../../components/projects/ProjectCard";
+import ProjectModal from "../../components/projects/ProjectModal";
+import { ProjectDetailsModal } from "../../components/projects/ProjectDetailModel";
 import { useProjects, useProjectMutations } from "../../../hooks/useProjects";
 import { Button } from "../../components/ui/button";
 import type { CreateProjectDTO, Project } from "../../../types/project";
@@ -16,14 +17,18 @@ export default function ProjectsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
+  // Estado para controlar o modal "Saber mais" (Detalhes)
+  const [selectedProjectDetails, setSelectedProjectDetails] =
+    useState<Project | null>(null);
+
   const { data: projects, isLoading, isError } = useProjects();
-  const { create, update, remove, upload, removeThumbnail } = useProjectMutations();
+  const { create, update, remove, upload, removeThumbnail } =
+    useProjectMutations();
 
   // Handler para submeter (Criar ou Editar)
   const handleSubmitProject = async (formData: ProjectFormData) => {
     const { thumbnail, ...projectFields } = formData;
 
-    // Tratamento seguro para technologies (Array ou String)
     let formattedTechnologies: string[] = [];
     if (Array.isArray(projectFields.technologies)) {
       formattedTechnologies = projectFields.technologies;
@@ -45,7 +50,6 @@ export default function ProjectsPage() {
       technologies: formattedTechnologies,
     };
 
-    // Extração do ficheiro de imagem
     let fileToUpload: File | undefined;
     if (typeof window !== "undefined" && thumbnail instanceof FileList) {
       fileToUpload = thumbnail[0];
@@ -56,9 +60,15 @@ export default function ProjectsPage() {
     try {
       if (selectedProject) {
         // --- EDIÇÃO ---
-        await update.mutateAsync({ id: selectedProject.id, project: formattedData });
+        await update.mutateAsync({
+          id: selectedProject.id,
+          project: formattedData,
+        });
         if (fileToUpload) {
-          await upload.mutateAsync({ id: selectedProject.id, file: fileToUpload });
+          await upload.mutateAsync({
+            id: selectedProject.id,
+            file: fileToUpload,
+          });
         }
         toast.success("Projeto atualizado com sucesso!");
       } else {
@@ -73,7 +83,9 @@ export default function ProjectsPage() {
       handleCloseModal();
     } catch (error: unknown) {
       const errorMessage =
-        error instanceof Error ? error.message : "Ocorreu um erro ao processar os dados.";
+        error instanceof Error
+          ? error.message
+          : "Ocorreu um erro ao processar os dados.";
       toast.error("Erro ao guardar projeto", { description: errorMessage });
     }
   };
@@ -84,12 +96,16 @@ export default function ProjectsPage() {
 
     await removeThumbnail.mutateAsync(id, {
       onSuccess: () => toast.success("Imagem eliminada do servidor!"),
-      onError: (error) => toast.error("Erro ao eliminar imagem no servidor", { description: error.message }),
+      onError: (error) =>
+        toast.error("Erro ao eliminar imagem no servidor", {
+          description: error.message,
+        }),
     });
 
     await remove.mutateAsync(id, {
       onSuccess: () => toast.success("Projeto eliminado com sucesso!"),
-      onError: (error) => toast.error("Erro ao eliminar projeto", { description: error.message }),
+      onError: (error) =>
+        toast.error("Erro ao eliminar projeto", { description: error.message }),
     });
   };
 
@@ -123,24 +139,34 @@ export default function ProjectsPage() {
       </div>
 
       {/* Estados de UI */}
-      {isLoading && <p className="mt-2 text-sm text-slate-500">A carregar projetos...</p>}
-      {isError && <p className="mt-2 text-sm text-red-400">Não foi possível carregar os projetos.</p>}
+      {isLoading && (
+        <p className="mt-2 text-sm text-slate-500">A carregar projetos...</p>
+      )}
+      {isError && (
+        <p className="mt-2 text-sm text-red-400">
+          Não foi possível carregar os projetos.
+        </p>
+      )}
 
       {/* Lista de Projetos */}
-      {!isLoading && !isError && Array.isArray(projects) && projects.length > 0 && (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {projects.map((project, index) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={index}
-              admin
-              onEdit={() => handleEdit(project)}
-              onDelete={() => handleDelete(project.id)}
-            />
-          ))}
-        </div>
-      )}
+      {!isLoading &&
+        !isError &&
+        Array.isArray(projects) &&
+        projects.length > 0 && (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {projects.map((project, index) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                index={index}
+                admin
+                onEdit={() => handleEdit(project)}
+                onDelete={() => handleDelete(project.id)}
+                onOpenDetails={(p) => setSelectedProjectDetails(p)}
+              />
+            ))}
+          </div>
+        )}
 
       {/* Estado Vazio */}
       {!isLoading && !isError && (!projects || projects.length === 0) && (
@@ -158,13 +184,20 @@ export default function ProjectsPage() {
         </div>
       )}
 
-      {/* Modal */}
+      {/* Modal de Criar / Editar (Formulário) */}
       <ProjectModal
         open={modalOpen}
         initialData={selectedProject}
         isSubmitting={isSubmitting}
         onClose={handleCloseModal}
         onSubmit={handleSubmitProject}
+      />
+
+      {/* Modal de Leitura / Detalhes (Saber mais) */}
+      <ProjectDetailsModal
+        project={selectedProjectDetails}
+        isOpen={!!selectedProjectDetails}
+        onClose={() => setSelectedProjectDetails(null)}
       />
     </section>
   );

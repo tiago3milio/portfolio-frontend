@@ -9,7 +9,7 @@ const Skills = lazy(async () => ({
   default: (await import("./components/Skills")).Skills,
 }));
 const Projects = lazy(async () => ({
-  default: (await import("./components/Projects")).Projects,
+  default: (await import("./components/projects/Projects")).Projects,
 }));
 const Contact = lazy(async () => ({
   default: (await import("./components/Contact")).Contact,

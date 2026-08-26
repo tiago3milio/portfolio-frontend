@@ -1,11 +1,15 @@
 import { motion } from "motion/react";
 import { Github } from "lucide-react";
-import { Button } from "./ui/button";
-import { useProjects } from "../../hooks/useProjects";
-import { ProjectCard } from "./ProjectCard";
+import { Button } from "../ui/button";
+import { useProjects } from "../../../hooks/useProjects";
+import { ProjectCard } from "../projects/ProjectCard";
+import { useState } from "react";
+import type { Project } from "../../../types/project";
+import { ProjectDetailsModal } from "./ProjectDetailModel";
 
 export function Projects() {
   const { data: projects = [], isLoading, isError } = useProjects();
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   if (isLoading) {
     return (
@@ -72,9 +76,20 @@ export function Projects() {
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {projects.map((project, index) => (
-            <ProjectCard key={project.title} project={project} index={index} />
+            <ProjectCard
+              key={project.id}
+              project={project}
+              index={index}
+              onOpenDetails={(p) => setSelectedProject(p)}
+            />
           ))}
         </div>
+
+        <ProjectDetailsModal
+          project={selectedProject}
+          isOpen={!!selectedProject}
+          onClose={() => setSelectedProject(null)}
+        />
 
         {/* View more section */}
         <motion.div

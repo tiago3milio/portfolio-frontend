@@ -33,7 +33,6 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-8">
-      {/* Hero */}
       <section>
         <div className="relative overflow-hidden rounded-2xl border border-[#1e2230] bg-[#13161e] p-8">
           {/* Glow */}

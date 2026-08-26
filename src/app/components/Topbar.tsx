@@ -34,8 +34,7 @@ export default function Topbar() {
   const title = PAGE_TITLES[location.pathname] ?? "Administração";
 
   const description =
-    PAGE_DESCRIPTIONS[location.pathname] ??
-    "Painel de administração.";
+    PAGE_DESCRIPTIONS[location.pathname] ?? "Painel de administração.";
 
   const handleLogout = () => {
     removeToken();
@@ -48,39 +47,19 @@ export default function Topbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0c0e13]/90 backdrop-blur-xl">
       <div className="flex h-[72px] items-center justify-between px-7">
-        {/* Contexto */}
         <div>
           <h1 className="text-lg font-semibold tracking-tight text-white">
             {title}
           </h1>
 
-          <p className="mt-0.5 text-xs text-slate-500">
-            {description}
-          </p>
+          <p className="mt-0.5 text-xs text-slate-500">{description}</p>
         </div>
 
         {/* Ações */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label="Notificações"
-            className="
-              relative flex h-10 w-10 items-center justify-center
-              rounded-xl border border-slate-800
-              bg-slate-900/60
-              text-slate-400
-              transition
-              hover:border-slate-700
-              hover:bg-slate-800
-              hover:text-slate-200
-            "
-          >
-            <BsBell className="h-4 w-4" />
-
-            <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-cyan-400" />
-          </button>
-
-          <button
+        <div className="flex items-center">
+          <a
+            href="/"
+            target="_blanck"
             type="button"
             className="
               hidden h-10 items-center gap-2
@@ -98,7 +77,7 @@ export default function Topbar() {
             <BsBoxArrowUpRight className="h-4 w-4" />
 
             <span>Ver portfolio</span>
-          </button>
+          </a>
 
           {/* Perfil */}
           <div className="relative ml-1">

@@ -45,7 +45,7 @@ export function CustomCursor() {
   return (
     <>
       <motion.div
-        className="fixed top-0 left-0 hidden w-8 h-8 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[9999] mix-blend-difference lg:block"
+        className="fixed top-0 left-0 hidden w-8 h-8 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[9999] mix-blend-difference md:block"
         style={{ x: outerX, y: outerY, scale: outerScale }}
         aria-hidden="true"
       >
@@ -53,7 +53,7 @@ export function CustomCursor() {
       </motion.div>
 
       <motion.div
-        className="fixed top-0 left-0 hidden w-1.5 h-1.5 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[9999] mix-blend-difference lg:block"
+        className="fixed top-0 left-0 hidden w-1.5 h-1.5 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[9999] mix-blend-difference md:block"
         style={{ x: innerX, y: innerY, scale: innerScale }}
         aria-hidden="true"
       >

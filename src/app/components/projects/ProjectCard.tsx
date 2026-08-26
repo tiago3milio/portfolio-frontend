@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { ExternalLink, Github, Star } from "lucide-react";
-import { Card, CardContent } from "./ui/card";
-import { Button } from "./ui/button";
-import { Badge } from "./ui/badge";
-import type { Project } from "../../types/project";
+import { Card, CardContent } from "../ui/card";
+import { Button } from "../ui/button";
+import { Badge } from "../ui/badge";
+import type { Project } from "../../../types/project";
 
 interface ProjectCardProps {
   project: Project;
@@ -12,6 +12,7 @@ interface ProjectCardProps {
   admin?: boolean;
   onEdit?: () => void;
   onDelete?: () => void;
+  onOpenDetails: (project: Project) => void;
 }
 
 export const ProjectCard = ({
@@ -20,6 +21,7 @@ export const ProjectCard = ({
   admin = false,
   onEdit,
   onDelete,
+  onOpenDetails,
 }: ProjectCardProps) => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -40,6 +42,9 @@ export const ProjectCard = ({
   );
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Evita calcular o tilt em ecrãs touch/mobile para poupar processamento
+    if (window.innerWidth < 768) return;
+
     const rect = e.currentTarget.getBoundingClientRect();
     x.set((e.clientX - rect.left) / rect.width - 0.5);
     y.set((e.clientY - rect.top) / rect.height - 0.5);
@@ -50,6 +55,8 @@ export const ProjectCard = ({
     y.set(0);
     setIsHovered(false);
   };
+
+  const hasLinks = Boolean(project.gitHubUrl || project.demoUrl);
 
   return (
     <motion.div
@@ -86,7 +93,7 @@ export const ProjectCard = ({
                 className="flex items-center gap-1.5 rounded-full border border-yellow-500/30 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 px-2.5 py-1 backdrop-blur-sm sm:gap-2 sm:px-3 sm:py-1.5"
               >
                 <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                <span className="font-mono text-[10px] text-yellow-400 sm:text-xs">
+                <span className="font-mono text-[10px] font-medium text-yellow-400 sm:text-xs">
                   Featured
                 </span>
               </motion.div>
@@ -107,94 +114,110 @@ export const ProjectCard = ({
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950">
-                <span className="font-mono text-sm text-slate-600">
-                  Sem imagem
+                <span className="font-mono text-xs text-slate-500">
+                  Sem pré-visualização
                 </span>
               </div>
             )}
 
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-60" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
 
-            {/* Desktop Hover Actions */}
-            <motion.div
-              className="absolute inset-0 hidden items-center justify-center gap-3 md:flex"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : 20 }}
-              transition={{ duration: 0.3 }}
-            >
-              <Button
-                size="sm"
-                variant="outline"
-                className="border-white/20 bg-black/30 backdrop-blur-md hover:bg-white/10"
-                asChild
+            {/* Desktop Hover Actions (Apenas se existirem links) */}
+            {hasLinks && (
+              <motion.div
+                className="absolute inset-0 hidden items-center justify-center gap-3 md:flex"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : 20 }}
+                transition={{ duration: 0.3 }}
               >
-                <a
-                  href={project.gitHubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Github className="mr-2 h-4 w-4" /> Code
-                </a>
-              </Button>
-              <Button
-                size="sm"
-                className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-indigo-600"
-                asChild
-              >
-                <a
-                  href={project.demoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <ExternalLink className="mr-2 h-4 w-4" /> Demo
-                </a>
-              </Button>
-            </motion.div>
+                {project.gitHubUrl && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="border-white/20 bg-black/40 backdrop-blur-md hover:bg-white/20 text-white"
+                    asChild
+                  >
+                    <a
+                      href={project.gitHubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Github className="mr-2 h-4 w-4" /> Code
+                    </a>
+                  </Button>
+                )}
+
+                {project.demoUrl && (
+                  <Button
+                    size="sm"
+                    className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-indigo-600 text-slate-950 font-medium"
+                    asChild
+                  >
+                    <a
+                      href={project.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ExternalLink className="mr-2 h-4 w-4" /> Demo
+                    </a>
+                  </Button>
+                )}
+              </motion.div>
+            )}
           </div>
 
-          {/* Mobile Actions */}
-          <div className="flex gap-2 border-b border-white/10 bg-black/10 p-3 md:hidden">
-            <Button
-              size="sm"
-              variant="outline"
-              className="min-w-0 flex-1 border-white/10 bg-white/5 text-white hover:border-cyan-500/40 hover:bg-cyan-500/10"
-              asChild
-            >
-              <a
-                href={project.gitHubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Github className="mr-2 h-4 w-4" /> Code
-              </a>
-            </Button>
-            <Button
-              size="sm"
-              className="min-w-0 flex-1 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-indigo-600"
-              asChild
-            >
-              <a
-                href={project.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <ExternalLink className="mr-2 h-4 w-4" /> Demo
-              </a>
-            </Button>
-          </div>
+          {/* Mobile Actions (Apenas se existirem links) */}
+          {hasLinks && (
+            <div className="flex gap-2 border-b border-white/10 bg-black/20 p-3 md:hidden">
+              {project.gitHubUrl && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="min-w-0 flex-1 border-white/10 bg-white/5 text-white hover:border-cyan-500/40 hover:bg-cyan-500/10"
+                  asChild
+                >
+                  <a
+                    href={project.gitHubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Github className="mr-2 h-4 w-4" /> Code
+                  </a>
+                </Button>
+              )}
+
+              {project.demoUrl && (
+                <Button
+                  size="sm"
+                  className="min-w-0 flex-1 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-indigo-600 text-slate-950 font-medium"
+                  asChild
+                >
+                  <a
+                    href={project.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLink className="mr-2 h-4 w-4" /> Demo
+                  </a>
+                </Button>
+              )}
+            </div>
+          )}
 
           {/* Conteúdo */}
           <CardContent
-            className="p-4 sm:p-6"
+            className="relative z-10 p-4 sm:p-6"
             style={{ transform: "translateZ(40px)" }}
           >
             <h3 className="mb-2 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-lg font-semibold text-transparent sm:text-xl">
               {project.title}
             </h3>
 
-            <p className="mb-4 text-sm leading-relaxed text-gray-400">
-              {project.description}
-            </p>
+            {project.description && (
+              <p className="mb-4 text-sm leading-relaxed text-gray-400 line-clamp-3">
+                {project.description}
+              </p>
+            )}
 
             {/* Tecnologias */}
             <div className="flex flex-wrap gap-2">
@@ -205,20 +228,34 @@ export const ProjectCard = ({
                     variant="secondary"
                     className="border-white/10 bg-white/5 text-gray-300 transition-all hover:border-cyan-500/30 hover:bg-white/10"
                   >
-                    <span className="font-mono text-xs">{tag}</span>
+                    <span className="font-mono text-[11px]">{tag}</span>
                   </Badge>
                 ))}
             </div>
 
+            {/* Botão Saber Mais */}
+            <Button
+              size="sm"
+              type="button"
+              variant="ghost"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenDetails?.(project);
+              }}
+              className="relative z-20 mt-3 w-full cursor-pointer text-xs text-cyan-400 hover:bg-cyan-500/10 hover:text-cyan-300"
+            >
+              Saber mais →
+            </Button>
+
             {/* Ações do Admin */}
             {admin && (
-              <div className="mt-5 flex flex-col gap-2 border-t border-white/10 pt-4 sm:flex-row sm:justify-center">
+              <div className="mt-5 flex flex-col gap-2 border-t border-white/10 pt-4 sm:flex-row sm:justify-end">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={onEdit}
-                  className="w-full border-white/10 hover:border-cyan-500/40 hover:bg-cyan-500/10 sm:w-auto"
+                  className="w-full cursor-pointer border-white/10 text-slate-300 hover:border-cyan-500/40 hover:bg-cyan-500/10 sm:w-auto"
                 >
                   Editar
                 </Button>
@@ -227,7 +264,7 @@ export const ProjectCard = ({
                   variant="outline"
                   size="sm"
                   onClick={onDelete}
-                  className="w-full border-red-500/20 text-red-400 hover:border-red-500/40 hover:bg-red-500/10 sm:w-auto"
+                  className="w-full cursor-pointer border-red-500/20 text-red-400 hover:border-red-500/40 hover:bg-red-500/10 sm:w-auto"
                 >
                   Excluir
                 </Button>

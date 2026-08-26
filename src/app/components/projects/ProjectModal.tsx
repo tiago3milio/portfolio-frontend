@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { Code2, ExternalLink, FileText, FolderKanban, Github, Image as ImageIcon, Link2, Star, X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "./ui/button";
-import { projectSchema, type ProjectFormData } from "../schemas/project-schema";
-import type { Project } from "../../types/project";
+import { Button } from "../ui/button";
+import { projectSchema, type ProjectFormData } from "../../schemas/project-schema";
+import type { Project } from "../../../types/project";
 
 interface ProjectModalProps {
   open: boolean;
