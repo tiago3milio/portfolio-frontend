@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import {
-  BsBell,
   BsBoxArrowRight,
   BsBoxArrowUpRight,
   BsPerson,
