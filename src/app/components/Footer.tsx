@@ -1,9 +1,14 @@
 import { motion } from "motion/react";
 import { Github, Linkedin, Mail, Heart, ArrowUp } from "lucide-react";
+import { Link } from "react-router";
 
 export function Footer() {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const openCookieSettings = () => {
+    window.dispatchEvent(new CustomEvent("open-cookie-settings"));
   };
 
   const socialLinks = [
@@ -75,7 +80,7 @@ export function Footer() {
             transition={{ delay: 0.2 }}
             className="flex flex-col md:flex-row justify-between items-center gap-4"
           >
-            <p className="text-gray-500 text-sm font-mono flex items-center gap-2">
+            <p className="text-gray-400 text-sm font-mono flex items-center gap-2">
               © 2026 Tiago Santos. Feito com{" "}
               <motion.span
                 animate={{ scale: [1, 1.2, 1] }}
@@ -86,9 +91,38 @@ export function Footer() {
               em Portugal
             </p>
 
+            <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-mono text-gray-400">
+              <Link
+                to="/privacidade"
+                className="transition-colors hover:text-cyan-400"
+              >
+                Privacidade
+              </Link>
+              <span aria-hidden="true" className="text-white/20">
+                ·
+              </span>
+              <Link
+                to="/termos"
+                className="transition-colors hover:text-cyan-400"
+              >
+                Termos de Uso
+              </Link>
+              <span aria-hidden="true" className="text-white/20">
+                ·
+              </span>
+              <button
+                type="button"
+                onClick={openCookieSettings}
+                className="transition-colors hover:text-cyan-400"
+              >
+                Cookies
+              </button>
+            </div>
+
             <button
+              type="button"
               onClick={scrollToTop}
-              className="group flex items-center gap-2 text-gray-500 hover:text-cyan-400 transition-colors text-sm font-mono"
+              className="group flex items-center gap-2 text-gray-400 hover:text-cyan-400 transition-colors text-sm font-mono"
             >
               <span>Voltar ao topo</span>
               <motion.div

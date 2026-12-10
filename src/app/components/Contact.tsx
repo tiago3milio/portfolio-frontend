@@ -2,6 +2,7 @@ import { Mail, MapPin, Phone, Send, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router";
 import { Button } from "./ui/button";
 import { Card, CardContent } from "./ui/card";
 import { Input } from "./ui/input";
@@ -150,6 +151,7 @@ function ContactInfoCard({
 
 export function Contact() {
   const [feedbackMessage, setFeedbackMessage] = useState<FeedbackState>(null);
+  const navigate = useNavigate();
   const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
   const {
     register,
@@ -173,11 +175,8 @@ export function Contact() {
 
     try {
       await submitContactForm(accessKey, values);
-      setFeedbackMessage({
-        type: "success",
-        message: MESSAGES.success,
-      });
       reset(FORM_DEFAULT_VALUES);
+      navigate("/obrigado");
     } catch (error) {
       setFeedbackMessage({
         type: "error",
