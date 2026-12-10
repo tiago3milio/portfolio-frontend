@@ -1,6 +1,8 @@
 import { lazy, startTransition, Suspense, useEffect, useState } from "react";
 import { Hero } from "./components/Hero";
 import { Header } from "./components/Header";
+import { MobileStickyCta } from "./components/MobileStickyCta";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 const About = lazy(async () => ({
   default: (await import("./components/About")).About,
@@ -33,13 +35,33 @@ function SectionPlaceholder({
   return (
     <section
       id={id}
-      aria-hidden="true"
-      className={`${minHeightClassName} pointer-events-none opacity-0`}
-    />
+      aria-busy="true"
+      aria-label="A carregar secção"
+      className={`${minHeightClassName} flex items-center justify-center px-4 sm:px-6 md:px-12 lg:px-24`}
+    >
+      <div className="container mx-auto px-4">
+        <div className="animate-pulse space-y-6">
+          <div className="h-3 w-32 rounded bg-white/10" />
+          <div className="h-8 w-64 rounded bg-white/10" />
+          <div className="grid gap-6 md:grid-cols-3">
+            <div className="h-44 rounded-2xl border border-white/10 bg-white/[0.03]" />
+            <div className="h-44 rounded-2xl border border-white/10 bg-white/[0.03]" />
+            <div className="h-44 rounded-2xl border border-white/10 bg-white/[0.03]" />
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
 export default function App() {
+  usePageMeta({
+    title: "Tiago Santos — Software Developer | Portfólio",
+    description:
+      "Portfólio de Tiago Santos, Software Developer em Portugal. Especializado em conceber e desenvolver aplicações web modernas, robustas e escaláveis.",
+    path: "/",
+  });
+
   const [showEnhancements, setShowEnhancements] = useState(false);
   const [showDeferredSections, setShowDeferredSections] = useState(false);
 
@@ -143,6 +165,7 @@ export default function App() {
           </>
         )}
       </main>
+      <MobileStickyCta />
     </div>
   );
 }
