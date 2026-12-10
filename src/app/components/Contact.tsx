@@ -57,14 +57,14 @@ const CONTACT_INFO: ContactInfoItem[] = [
   },
   {
     icon: MapPin,
-    label: "Localizacao",
-    value: "Braganca, Portugal",
+    label: "Localização",
+    value: "Bragança, Portugal",
   },
 ];
 const MESSAGES = {
   missingAccessKey:
-    "Defina VITE_WEB3FORMS_ACCESS_KEY no .env.local para ativar o formulario.",
-  submitError: "Nao foi possivel enviar a mensagem.",
+    "Defina VITE_WEB3FORMS_ACCESS_KEY no .env.local para ativar o formulário.",
+  submitError: "Não foi possível enviar a mensagem.",
   success: "Mensagem enviada com sucesso. Vou responder em breve.",
   genericError: "Ocorreu um erro ao enviar a mensagem.",
 } as const;
@@ -126,14 +126,14 @@ function ContactInfoCard({
             >
               <info.icon className="h-5 w-5 text-white" />
             </motion.div>
-            <div className="flex-1">
-              <p className="mb-1 font-mono text-xs text-gray-500">
+            <div className="min-w-0 flex-1">
+              <p className="mb-1 font-mono text-xs text-gray-400">
                 {info.label}
               </p>
               {info.href ? (
                 <a
                   href={info.href}
-                  className="text-sm transition-colors hover:text-cyan-400 group-hover:text-cyan-400"
+                  className="block break-all text-sm transition-colors hover:text-cyan-400 group-hover:text-cyan-400"
                 >
                   {info.value}
                 </a>
@@ -187,7 +187,10 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="relative overflow-hidden py-32 px-24">
+    <section
+      id="contact"
+      className="relative overflow-hidden py-20 sm:py-24 lg:py-32 px-4 sm:px-6 md:px-12 lg:px-24"
+    >
       <div className="absolute top-1/2 left-1/2 h-[800px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-cyan-500/10 to-indigo-500/10 blur-[128px]" />
 
       <div className="container relative mx-auto px-4">
@@ -249,7 +252,7 @@ export function Contact() {
             <Card className="relative overflow-hidden border-white/10 bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-sm">
               <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-blue-500/5 to-indigo-500/5" />
 
-              <CardContent className="relative p-8">
+              <CardContent className="relative p-6 sm:p-8">
                 <h3 className="mb-6 flex items-center gap-2 text-xl font-semibold">
                   <Send className="h-5 w-5 text-cyan-400" />
                   Enviar Mensagem
@@ -277,11 +280,12 @@ export function Contact() {
                       </label>
                       <Input
                         id="name"
+                        autoComplete="name"
                         placeholder="O seu nome"
                         className={INPUT_CLASS_NAME}
                         aria-invalid={errors.name ? "true" : "false"}
                         {...register("name", {
-                          required: "O nome e obrigatorio.",
+                          required: "O nome é obrigatório.",
                         })}
                       />
                       {errors.name && (
@@ -301,14 +305,15 @@ export function Contact() {
                       <Input
                         id="email"
                         type="email"
+                        autoComplete="email"
                         placeholder="seu@email.com"
                         className={INPUT_CLASS_NAME}
                         aria-invalid={errors.email ? "true" : "false"}
                         {...register("email", {
-                          required: "O email e obrigatorio.",
+                          required: "O email é obrigatório.",
                           pattern: {
                             value: /\S+@\S+\.\S+/,
-                            message: "Introduza um email valido.",
+                            message: "Introduza um email válido.",
                           },
                         })}
                       />
@@ -333,7 +338,7 @@ export function Contact() {
                       className={INPUT_CLASS_NAME}
                       aria-invalid={errors.subject ? "true" : "false"}
                       {...register("subject", {
-                        required: "O assunto e obrigatorio.",
+                        required: "O assunto é obrigatório.",
                       })}
                     />
                     {errors.subject && (
@@ -357,7 +362,7 @@ export function Contact() {
                       className={INPUT_CLASS_NAME}
                       aria-invalid={errors.message ? "true" : "false"}
                       {...register("message", {
-                        required: "A mensagem e obrigatoria.",
+                        required: "A mensagem é obrigatória.",
                       })}
                     />
                     {errors.message && (

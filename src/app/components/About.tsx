@@ -68,7 +68,7 @@ export function About() {
     <section
       id="about"
       ref={sectionRef}
-      className="py-32 relative overflow-hidden px-24"
+      className="py-20 sm:py-24 lg:py-32 relative overflow-hidden px-4 sm:px-6 md:px-12 lg:px-24"
     >
       {/* Background decoration */}
       <motion.div
@@ -122,7 +122,7 @@ export function About() {
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true }}
                     transition={{ delay: 0.5, type: "spring" }}
-                    className="absolute -bottom-4 -right-4 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-xl p-4 shadow-lg shadow-cyan-500/50"
+                    className="absolute -bottom-3 right-2 sm:-bottom-4 sm:-right-4 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-xl px-4 py-3 sm:p-4 shadow-lg shadow-cyan-500/50"
                   >
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse" />
@@ -152,8 +152,8 @@ export function About() {
                     Mim
                   </span>
                 </h2>
-                <div className="space-y-4 text-gray-400  leading-relaxed">
-                  <p className="text-base text-justify">
+                <div className="space-y-4 text-gray-400 leading-relaxed">
+                  <p className="text-base text-left">
                     Sou desenvolvedor de software apaixonado por transformar
                     problemas complexos em soluções simples, robustas e bem
                     estruturadas. Acredito que um bom software começa muito

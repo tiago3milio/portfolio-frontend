@@ -1,4 +1,4 @@
-import { motion, useScroll, useMotionValueEvent } from "motion/react";
+import { AnimatePresence, motion, useScroll, useMotionValueEvent } from "motion/react";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "./ui/button";
@@ -13,11 +13,11 @@ export function Header() {
   });
 
   const navItems = [
-    { label: "Início", href: "#hero" },
-    { label: "Sobre", href: "#about" },
-    { label: "Skills", href: "#skills" },
-    { label: "Projetos", href: "#projects" },
-    { label: "Contacto", href: "#contact" },
+    { number: "00.", label: "Início", href: "#hero" },
+    { number: "01.", label: "Sobre", href: "#about" },
+    { number: "02.", label: "Skills", href: "#skills" },
+    { number: "03.", label: "Projetos", href: "#projects" },
+    { number: "04.", label: "Contacto", href: "#contact" },
   ];
 
   const scrollToSection = (href: string) => {
@@ -107,9 +107,12 @@ export function Header() {
 
             {/* Mobile Menu Button */}
             <button
+              type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="lg:hidden w-10 h-10 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 hover:border-cyan-500/30 transition-colors"
-              aria-label="Toggle menu"
+              aria-label={isMobileMenuOpen ? "Fechar menu" : "Abrir menu"}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation"
             >
               {isMobileMenuOpen ? (
                 <X className="w-5 h-5 text-cyan-400" />
@@ -122,65 +125,66 @@ export function Header() {
       </motion.header>
 
       {/* Mobile Menu */}
-      <motion.div
-        initial={false}
-        animate={{
-          opacity: isMobileMenuOpen ? 1 : 0,
-          y: isMobileMenuOpen ? 0 : -20,
-          pointerEvents: isMobileMenuOpen ? "auto" : "none",
-        }}
-        transition={{ duration: 0.3 }}
-        className="fixed top-20 left-0 right-0 z-30 lg:hidden"
-      >
-        <div className="bg-black/95 backdrop-blur-lg border-b border-white/10 shadow-2xl">
-          <div className="container mx-auto px-4 py-6">
-            <nav className="flex flex-col gap-2">
-              {navItems.map((item, index) => (
-                <motion.a
-                  key={item.label}
-                  href={item.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollToSection(item.href);
-                  }}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{
-                    opacity: isMobileMenuOpen ? 1 : 0,
-                    x: isMobileMenuOpen ? 0 : -20,
-                  }}
-                  transition={{ delay: index * 0.05 }}
-                  className="px-4 py-3 text-sm font-mono text-gray-400 hover:text-cyan-400 transition-colors rounded-lg hover:bg-white/5 border border-transparent hover:border-cyan-500/30"
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <span className="flex items-center gap-3">
-                    <span className="text-xs text-cyan-400">0{index + 1}.</span>
-                    {item.label}
-                  </span>
-                </motion.a>
-              ))}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <>
+            <motion.div
+              id="mobile-navigation"
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.25 }}
+              className="fixed top-20 left-0 right-0 z-30 lg:hidden"
+            >
+              <div className="bg-black/95 backdrop-blur-lg border-b border-white/10 shadow-2xl">
+                <div className="container mx-auto px-4 py-6">
+                  <nav className="flex flex-col gap-2" aria-label="Navegação mobile">
+                    {navItems.map((item, index) => (
+                      <motion.a
+                        key={item.label}
+                        href={item.href}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          scrollToSection(item.href);
+                        }}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: index * 0.05 }}
+                        className="px-4 py-3 text-sm font-mono text-gray-300 hover:text-cyan-400 transition-colors rounded-lg hover:bg-white/5 border border-transparent hover:border-cyan-500/30"
+                        whileTap={{ scale: 0.95 }}
+                      >
+                        <span className="flex items-center gap-3">
+                          <span className="text-xs text-cyan-400">
+                            {item.number}
+                          </span>
+                          {item.label}
+                        </span>
+                      </motion.a>
+                    ))}
 
-              <Button
-                size="sm"
-                onClick={() => scrollToSection("#contact")}
-                className="mt-4 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-indigo-600 w-full"
-              >
-                Vamos Conversar
-              </Button>
-            </nav>
-          </div>
-        </div>
-      </motion.div>
+                    <Button
+                      size="sm"
+                      onClick={() => scrollToSection("#contact")}
+                      className="mt-4 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-indigo-600 w-full"
+                    >
+                      Vamos Conversar
+                    </Button>
+                  </nav>
+                </div>
+              </div>
+            </motion.div>
 
-      {/* Mobile menu overlay */}
-      {isMobileMenuOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={() => setIsMobileMenuOpen(false)}
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-20 lg:hidden"
-        />
-      )}
+            {/* Mobile menu overlay */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-20 lg:hidden"
+            />
+          </>
+        )}
+      </AnimatePresence>
     </>
   );
 }

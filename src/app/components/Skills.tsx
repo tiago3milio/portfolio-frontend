@@ -10,7 +10,7 @@ export function Skills() {
       icon: Layers,
       color: "cyan",
       gradient: "from-cyan-500 to-blue-500",
-      skills: ["TypeScript", "JavaScript", "React", "ReactJs", "Tailwind CSS", "Bootstrap", "Vite"],
+      skills: ["TypeScript", "JavaScript", "React", "Tailwind CSS", "Bootstrap", "Vite"],
     },
     {
       title: "Backend Development",
@@ -50,7 +50,7 @@ export function Skills() {
   ];
 
   return (
-    <section id="skills" className="py-32 relative px-24">
+    <section id="skills" className="py-20 sm:py-24 lg:py-32 relative px-4 sm:px-6 md:px-12 lg:px-24">
       {/* Background decoration */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,rgba(168,85,247,0.05),transparent_50%)]" />
 

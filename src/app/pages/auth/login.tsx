@@ -65,12 +65,12 @@ export default function LoginPage() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-950 text-slate-100">
       <main className="relative flex min-h-screen items-center justify-center px-6">
-        <section className="w-full max-w-md rounded-3xl border border-slate-80 bg-slate-900/80 p-8 shadow-2xl backdrop-blur-xl">
+        <section className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl backdrop-blur-xl">
           <div className="mb-8">
             <h1 className="text-3xl font-bold tracking-tight text-white">
               Olá, seja bem-vindo!
             </h1>
-            <p className="mt-4 text-sm leading-7 text-slate-500">
+            <p className="mt-4 text-sm leading-7 text-slate-400">
               Introduza as suas credenciais para continuar.
             </p>
           </div>
@@ -79,7 +79,7 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="email"
-                className="mb-3 block text-base font-medium text-slate-900"
+                className="mb-3 block text-sm font-medium text-slate-200"
               >
                 Email
               </label>
@@ -90,13 +90,14 @@ export default function LoginPage() {
                 <input
                   id="email"
                   type="email"
+                  autoComplete="email"
                   placeholder="seu@email.com"
-                  className="h-full w-full border-0 bg-transparent text-sm text-slate-100 outline-none placeholder:text-sm placeholder:text-slate-900"
+                  className="h-full w-full border-0 bg-transparent text-sm text-slate-100 outline-none placeholder:text-sm placeholder:text-slate-500"
                   {...register("email")}
                 />
               </div>
               {errors.email && (
-                <p className="mt-2 text-sm text-red-500">
+                <p className="mt-2 text-sm text-red-400">
                   {errors.email.message}
                 </p>
               )}
@@ -105,7 +106,7 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="password"
-                className="mb-3 block text-base font-medium text-slate-900"
+                className="mb-3 block text-sm font-medium text-slate-200"
               >
                 Palavra-passe
               </label>
@@ -116,13 +117,14 @@ export default function LoginPage() {
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   placeholder="Palavra-passe"
-                  className="h-full w-full border-0 bg-transparent text-sm text-slate-100 outline-none placeholder:text-sm placeholder:text-slate-900"
+                  className="h-full w-full border-0 bg-transparent text-sm text-slate-100 outline-none placeholder:text-sm placeholder:text-slate-500"
                   {...register("password")}
                 />
                 <button
                   type="button"
-                  className="text-slate-400 transition hover:text-slate-600"
+                  className="text-slate-400 transition hover:text-slate-200"
                   aria-label={
                     showPassword
                       ? "Ocultar palavra-passe"
@@ -138,24 +140,24 @@ export default function LoginPage() {
                 </button>
               </div>
               {errors.password && (
-                <p className="mt-2 text-sm text-red-500">
+                <p className="mt-2 text-sm text-red-400">
                   {errors.password.message}
                 </p>
               )}
             </div>
 
             <div className="flex flex-col gap-3 text-base sm:flex-row sm:items-center sm:justify-between">
-              <label className="inline-flex cursor-pointer items-center gap-2 text-slate-500">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-slate-300">
                 <input
                   type="checkbox"
-                  className="w-3 rounded border-slate-300 text-blue-600 focus:ring-blue-200"
+                  className="h-4 w-4 rounded border-slate-600 bg-slate-950 text-cyan-500 focus:ring-cyan-500/30"
                   {...register("rememberMe")}
                 />
                 <span className="text-sm">Lembrar-me</span>
               </label>
               <Link
                 to="/auth/forgot-password"
-                className="text-blue-600 text-sm transition hover:text-blue-700"
+                className="text-cyan-400 text-sm transition hover:text-cyan-300"
               >
                 Esqueceu-se da palavra-passe?
               </Link>

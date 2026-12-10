@@ -58,7 +58,7 @@ export function Hero() {
   return (
     <section
       id="hero"
-      className="min-h-screen flex items-center justify-center relative overflow-hidden pt-20"
+      className="min-h-screen flex flex-col justify-center relative overflow-hidden pt-24 pb-24"
     >
       {/* Particles background */}
       <Suspense fallback={null}>
@@ -118,7 +118,7 @@ export function Hero() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.6, duration: 0.6 }}
-              className="pl-14"
+              className="pl-4 sm:pl-8 md:pl-14"
             >
               <div className="flex items-baseline gap-3 mb-2">
                 <span className="text-gray-500 font-mono text-lg">name:</span>
@@ -143,10 +143,10 @@ export function Hero() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.8, duration: 0.6 }}
-              className="pl-14 flex items-start gap-3"
+              className="pl-4 sm:pl-8 md:pl-14 flex flex-col sm:flex-row items-start gap-2 sm:gap-3"
             >
-              <span className="text-gray-500 font-mono text-lg">bio:</span>
-              <p className="text-lg text-justify text-gray-400 w-xl">
+              <span className="text-gray-500 font-mono text-lg shrink-0">bio:</span>
+              <p className="text-base sm:text-lg text-left text-gray-400 max-w-xl w-full">
                 "Desenvolvedor de software especializado em conceber e
                 desenvolver soluções, acompanhando todo o ciclo de
                 desenvolvimento, desde a análise de requisitos, modelação do
@@ -187,11 +187,12 @@ export function Hero() {
               />
             </Button>
             <Button
+              asChild
               variant="outline"
               size="lg"
               className="border-cyan-500/50 hover:bg-cyan-500/10 hover:border-cyan-400"
             >
-              <a href="/cv.md" download rel="Download CV">
+              <a href="/cv.md" download="Tiago-Santos-CV.md">
                 Download CV
               </a>
             </Button>
@@ -226,7 +227,9 @@ export function Hero() {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative"
+                aria-label={label}
+                title={label}
+                className="group relative inline-flex p-2 -m-2"
                 whileHover={{ y: -4 }}
                 transition={{ type: "spring", stiffness: 400 }}
               >
@@ -243,24 +246,24 @@ export function Hero() {
             ))}
           </motion.div>
         </motion.div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.6, duration: 0.8 }}
-          className="absolute bottom-12 left-1/2 -translate-x-1/2"
-        >
-          <motion.div
-            animate={{ y: [0, 12, 0] }}
-            transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-            className="flex flex-col items-center gap-2"
-          >
-            <span className="text-xs font-mono text-gray-600">scroll</span>
-            <ArrowDown className="w-5 h-5 text-cyan-400/60" />
-          </motion.div>
-        </motion.div>
       </div>
+
+      {/* Scroll indicator */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.6, duration: 0.8 }}
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 pointer-events-none hidden sm:block"
+      >
+        <motion.div
+          animate={{ y: [0, 12, 0] }}
+          transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+          className="flex flex-col items-center gap-2"
+        >
+          <span className="text-xs font-mono text-gray-500">scroll</span>
+          <ArrowDown className="w-5 h-5 text-cyan-400/60" />
+        </motion.div>
+      </motion.div>
     </section>
   );
 }

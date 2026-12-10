@@ -14,6 +14,7 @@ const fieldBase =
   
 export default function ResetPasswordPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -81,16 +82,22 @@ export default function ResetPasswordPage() {
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   placeholder="••••••••"
-                  className="h-full w-full border-0 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-900"
+                  className="h-full w-full border-0 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500"
                   {...register("password", {
                     required: "A palavra-passe é obrigatória",
-                    minLength: { value: 8, message: "Mínimo de 6 caracteres" },
+                    minLength: { value: 8, message: "Mínimo de 8 caracteres" },
                   })}
                 />
                 <button
                   type="button"
                   className="text-slate-400 transition hover:text-slate-200"
+                  aria-label={
+                    showPassword
+                      ? "Ocultar palavra-passe"
+                      : "Mostrar palavra-passe"
+                  }
                   onClick={() => setShowPassword((v) => !v)}
                 >
                   {showPassword ? <BsEyeSlash className="h-4 w-4" /> : <BsEye className="h-4 w-4" />}
@@ -113,7 +120,8 @@ export default function ResetPasswordPage() {
                 <BsLock className="h-4 w-4 shrink-0" />
                 <input
                   id="confirmPassword"
-                  type={showPassword ? "text" : "password"}
+                  type={showConfirmPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   placeholder="••••••••"
                   className="h-full w-full border-0 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500"
                   {...register("confirmPassword", {
@@ -122,6 +130,18 @@ export default function ResetPasswordPage() {
                       value === passwordValue || "As palavras-passe não coincidem",
                   })}
                 />
+                <button
+                  type="button"
+                  className="text-slate-400 transition hover:text-slate-200"
+                  aria-label={
+                    showConfirmPassword
+                      ? "Ocultar confirmação de palavra-passe"
+                      : "Mostrar confirmação de palavra-passe"
+                  }
+                  onClick={() => setShowConfirmPassword((v) => !v)}
+                >
+                  {showConfirmPassword ? <BsEyeSlash className="h-4 w-4" /> : <BsEye className="h-4 w-4" />}
+                </button>
               </div>
               {errors.confirmPassword && (
                 <p className="mt-2 text-sm text-red-500">{errors.confirmPassword.message}</p>

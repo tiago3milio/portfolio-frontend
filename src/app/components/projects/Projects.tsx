@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { Github } from "lucide-react";
+import { Github, RefreshCw } from "lucide-react";
 import { Button } from "../ui/button";
 import { useProjects } from "../../../hooks/useProjects";
 import { ProjectCard } from "../projects/ProjectCard";
@@ -8,45 +8,20 @@ import type { Project } from "../../../types/project";
 import { ProjectDetailsModal } from "./ProjectDetailModel";
 
 export function Projects() {
-  const { data: projects = [], isLoading, isError } = useProjects();
+  const {
+    data: projects = [],
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useProjects();
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  if (isLoading) {
-    return (
-      <section>
-        <h1 className="text-2xl font-semibold text-white">Projetos</h1>
-
-        <p className="mt-2 text-sm text-slate-500">
-          Gestão dos projetos do portfolio.
-        </p>
-
-        <div className="mt-8 flex min-h-48 items-center justify-center rounded-xl border border-[#1e2230] bg-[#13161e]">
-          <p className="text-sm text-slate-500">Carregando projetos...</p>
-        </div>
-      </section>
-    );
-  }
-
-  if (isError) {
-    return (
-      <section>
-        <h1 className="text-2xl font-semibold text-white">Projetos</h1>
-
-        <p className="mt-2 text-sm text-slate-500">
-          Gestão dos projetos do portfolio.
-        </p>
-
-        <div className="mt-8 rounded-xl border border-red-500/20 bg-red-500/5 p-6">
-          <p className="text-sm text-red-400">
-            Não foi possível carregar os projetos.
-          </p>
-        </div>
-      </section>
-    );
-  }
-
   return (
-    <section id="projects" className="py-32 relative px-24">
+    <section
+      id="projects"
+      className="py-20 sm:py-24 lg:py-32 relative px-4 sm:px-6 md:px-12 lg:px-24"
+    >
       {/* Background decoration */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(34,211,238,0.05),transparent_50%)]" />
 
@@ -56,7 +31,7 @@ export function Projects() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
-          className="mb-20"
+          className="mb-16 sm:mb-20"
         >
           <div className="flex items-center gap-4 mb-4">
             <span className="text-cyan-400 font-mono text-sm">03.</span>
@@ -74,16 +49,49 @@ export function Projects() {
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project, index) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={index}
-              onOpenDetails={(p) => setSelectedProject(p)}
-            />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="flex min-h-48 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03]">
+            <p className="text-sm font-mono text-slate-300">
+              A carregar projetos...
+            </p>
+          </div>
+        ) : isError ? (
+          <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-red-500/20 bg-red-500/5 p-8 text-center">
+            <p className="text-sm text-red-300">
+              Não foi possível carregar os projetos neste momento.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isFetching}
+              onClick={() => refetch()}
+              className="border-red-400/40 text-red-200 hover:bg-red-500/10 hover:border-red-400"
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`}
+              />
+              {isFetching ? "A tentar novamente..." : "Tentar novamente"}
+            </Button>
+          </div>
+        ) : projects.length === 0 ? (
+          <div className="flex min-h-48 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] p-8 text-center">
+            <p className="text-sm text-slate-300">
+              Nenhum projeto publicado de momento.
+            </p>
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {projects.map((project, index) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                index={index}
+                onOpenDetails={(p) => setSelectedProject(p)}
+              />
+            ))}
+          </div>
+        )}
 
         <ProjectDetailsModal
           project={selectedProject}
@@ -99,7 +107,7 @@ export function Projects() {
           transition={{ duration: 0.8, delay: 0.3 }}
           className="mt-16 text-center"
         >
-          <p className="text-gray-500 mb-6 font-mono text-sm">
+          <p className="text-gray-400 mb-6 font-mono text-sm">
             // Mais projetos disponíveis no GitHub
           </p>
           <Button
