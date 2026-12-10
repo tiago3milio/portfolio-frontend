@@ -9,40 +9,61 @@ import ProjectsPage from "../app/pages/admin/projectPage";
 import ForgotPasswordPage from "../app/pages/auth/forgot-password";
 import ResetPasswordPage from "../app/pages/auth/reset-password";
 import NotFoundPage from "../app/pages/NotFound-page";
+import ThankYouPage from "../app/pages/ThankYouPage";
+import PrivacyPolicyPage from "../app/pages/PrivacyPolicyPage";
+import TermsPage from "../app/pages/TermsPage";
+import { RootLayout } from "../app/components/RootLayout";
 
 export const router = createBrowserRouter([
   {
-    path: "/",
-    element: <App />,
-  },
-  { path: "*", element: <NotFoundPage /> },
-  {
-    path: "/auth/login",
-    element: <Login />,
-  },
-  { path: "/auth/forgot-password", element: <ForgotPasswordPage /> },
-  { path: "/auth/reset-password", element: <ResetPasswordPage /> },
-  {
-    element: <ProtectedRoute />,
+    element: <RootLayout />,
     children: [
       {
-        path: "/admin",
-        element: <AdminLayout />,
+        path: "/",
+        element: <App />,
+      },
+      {
+        path: "/obrigado",
+        element: <ThankYouPage />,
+      },
+      {
+        path: "/privacidade",
+        element: <PrivacyPolicyPage />,
+      },
+      {
+        path: "/termos",
+        element: <TermsPage />,
+      },
+      {
+        path: "/auth/login",
+        element: <Login />,
+      },
+      { path: "/auth/forgot-password", element: <ForgotPasswordPage /> },
+      { path: "/auth/reset-password", element: <ResetPasswordPage /> },
+      {
+        element: <ProtectedRoute />,
         children: [
           {
-            index: true,
-            element: <Dashboard />,
-          },
-          {
-            path: "/admin/projects",
-            element: <ProjectsPage />,
-          },
-          {
-            path: "/admin/profile",
-            element: <ProfilePage />,
+            path: "/admin",
+            element: <AdminLayout />,
+            children: [
+              {
+                index: true,
+                element: <Dashboard />,
+              },
+              {
+                path: "/admin/projects",
+                element: <ProjectsPage />,
+              },
+              {
+                path: "/admin/profile",
+                element: <ProfilePage />,
+              },
+            ],
           },
         ],
       },
+      { path: "*", element: <NotFoundPage /> },
     ],
   },
 ]);
