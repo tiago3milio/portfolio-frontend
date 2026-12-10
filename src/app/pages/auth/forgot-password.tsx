@@ -8,6 +8,7 @@ import { BsArrowLeft, BsArrowRight, BsEnvelope } from "react-icons/bs";
 
 import { requestPasswordReset } from "../../../api/auth";
 import { Button } from "../../components/ui/button";
+import { usePageMeta } from "../../../hooks/usePageMeta";
 
 const fieldBase =
   "flex h-12 items-center gap-3 rounded-xl border px-4 text-slate-400 transition focus-within:border-cyan-500 focus-within:bg-slate-900 focus-within:ring-4 focus-within:ring-cyan-500/20";
@@ -18,6 +19,13 @@ interface ForgotPasswordFormData {
 
 export default function ForgotPasswordPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  usePageMeta({
+    title: "Recuperar Palavra-passe | Tiago Santos",
+    description: "Solicite a recuperação da palavra-passe da sua conta.",
+    path: "/auth/forgot-password",
+    noIndex: true,
+  });
 
   const mutation = useMutation({
     mutationFn: (email: string) => requestPasswordReset(email),

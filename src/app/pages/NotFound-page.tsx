@@ -1,9 +1,17 @@
 import { Link, useNavigate } from "react-router";
 import { BsArrowLeft, BsHouse } from "react-icons/bs";
 import { Button } from "../components/ui/button";
+import { usePageMeta } from "../../hooks/usePageMeta";
 
 export default function NotFoundPage() {
   const navigate = useNavigate();
+
+  usePageMeta({
+    title: "Página não encontrada (404) | Tiago Santos",
+    description: "A página que procura não existe ou foi movida.",
+    path: "/404",
+    noIndex: true,
+  });
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-6 text-slate-100">

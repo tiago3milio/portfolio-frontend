@@ -8,6 +8,7 @@ import { BsArrowRight, BsEye, BsEyeSlash, BsLock } from "react-icons/bs";
 
 import { resetPassword } from "../../../api/auth";
 import { Button } from "../../components/ui/button";
+import { usePageMeta } from "../../../hooks/usePageMeta";
 
 const fieldBase =
   "flex h-12 items-center gap-3 rounded-xl border px-4 text-slate-400 transition focus-within:border-cyan-500 focus-within:bg-slate-900 focus-within:ring-4 focus-within:ring-cyan-500/20";
@@ -17,6 +18,13 @@ export default function ResetPasswordPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+
+  usePageMeta({
+    title: "Redefinir Palavra-passe | Tiago Santos",
+    description: "Defina uma nova palavra-passe para a sua conta.",
+    path: "/auth/reset-password",
+    noIndex: true,
+  });
 
   const token = searchParams.get("token") || "";
 

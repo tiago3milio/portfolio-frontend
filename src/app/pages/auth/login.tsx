@@ -17,6 +17,7 @@ import { setToken } from "../../../lib/auth";
 import { login } from "../../../api/auth";
 import { Button } from "../../components/ui/button";
 import type { LoginSchemaDTO } from "../../schemas/auth-schema";
+import { usePageMeta } from "../../../hooks/usePageMeta";
 
 const fieldBase =
   "flex h-12 items-center gap-3 rounded-xl border px-4 text-slate-400 transition focus-within:border-cyan-500 focus-within:bg-slate-900 focus-within:ring-4 focus-within:ring-cyan-500/20";
@@ -25,6 +26,13 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
+  usePageMeta({
+    title: "Iniciar Sessão | Tiago Santos",
+    description: "Área reservada de administração do portfólio de Tiago Santos.",
+    path: "/auth/login",
+    noIndex: true,
+  });
 
   const mutation = useMutation({
     mutationFn: ({ email, password }: { email: string; password: string }) =>
