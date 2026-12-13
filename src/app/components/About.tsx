@@ -177,31 +177,6 @@ export function About() {
                     </div>
                   ) : (
                     <>
-                      {isProfileError && !profile && (
-                        <div
-                          role="alert"
-                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-sm text-amber-200"
-                        >
-                          <span>
-                            Não foi possível carregar os dados atualizados. A
-                            mostrar a biografia predefinida.
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => refetchProfile()}
-                            disabled={isProfileFetching}
-                            className="inline-flex items-center gap-2 text-amber-100 transition hover:text-white disabled:opacity-60"
-                          >
-                            <RefreshCw
-                              className={`h-4 w-4 ${isProfileFetching ? "animate-spin" : ""}`}
-                            />
-                            {isProfileFetching
-                              ? "A tentar..."
-                              : "Tentar novamente"}
-                          </button>
-                        </div>
-                      )}
-
                       {aboutParagraphs && aboutParagraphs.length > 0 ? (
                         aboutParagraphs.map((paragraph, idx) => (
                           <p
@@ -213,28 +188,17 @@ export function About() {
                         ))
                       ) : (
                         <p className="text-base text-left">
-                          Sou desenvolvedor de software apaixonado por
-                          transformar problemas complexos em soluções simples,
-                          robustas e bem estruturadas. Acredito que um bom
-                          software começa muito antes da escrita de código,
-                          passando por uma análise cuidada dos requisitos,
-                          modelação do domínio e definição de uma arquitetura
-                          adequada.
-                          <br />
-                          <br />
-                          Ao longo dos projetos em que participei, desenvolvi
-                          competências em todas as fases do ciclo de
-                          desenvolvimento, desde o levantamento de requisitos
-                          até à implementação, testes e manutenção. Valorizo
-                          código limpo, boas práticas de engenharia de software
-                          e a criação de aplicações escaláveis, fáceis de manter
-                          e orientadas às necessidades do utilizador.
-                          <br />
-                          <br />
-                          Estou sempre à procura de evoluir tecnicamente e de
-                          aprender novas tecnologias, metodologias e
-                          arquiteturas que me permitam criar soluções cada vez
-                          mais eficientes e sustentáveis.
+                          Desenvolvedor de software full-stack focado na criação
+                          de aplicações web e mobile robustas, escaláveis e
+                          orientadas ao utilizador. Trabalho em todas as etapas
+                          do desenvolvimento — desde o levantamento de
+                          requisitos e modelação de bases de dados até à
+                          implementação de APIs, interfaces modernas e sistemas
+                          em tempo real. Valorizo código limpo, boas práticas de
+                          arquitetura e soluções simples para problemas
+                          complexos. Estou sempre em busca de novos projetos e
+                          oportunidades onde possa crescer tecnicamente e
+                          contribuir com entregas sólidas desde o primeiro dia.
                         </p>
                       )}
                     </>
