@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { Github, RefreshCw } from "lucide-react";
 import { Button } from "../ui/button";
 import { useProjects } from "../../../hooks/useProjects";
+import { usePublicProfile } from "../../../hooks/useUser";
 import { ProjectCard } from "../projects/ProjectCard";
 import { useState } from "react";
 import type { Project } from "../../../types/project";
@@ -9,20 +10,29 @@ import { ProjectDetailsModal } from "./ProjectDetailModel";
 
 export function Projects() {
   const {
-    data: projects = [],
+    data: rawProjects = [],
     isLoading,
     isError,
     isFetching,
     refetch,
   } = useProjects();
+  const { data: profile } = usePublicProfile();
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
+  // Defensive client-side filter + order preservation (backend GET /projects already filters PUBLISHED)
+  const projects = rawProjects
+    .filter((p) => p.status !== "DRAFT")
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+  const githubReposUrl = profile?.githubUrl
+    ? `${profile.githubUrl.replace(/\/$/, "")}?tab=repositories`
+    : "https://github.com/tiago3milio?tab=repositories";
 
   return (
     <section
       id="projects"
       className="py-20 sm:py-24 lg:py-32 relative px-4 sm:px-6 md:px-12 lg:px-24"
     >
-      {/* Background decoration */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(34,211,238,0.05),transparent_50%)]" />
 
       <div className="container mx-auto px-4 relative">
@@ -120,7 +130,6 @@ export function Projects() {
           onClose={() => setSelectedProject(null)}
         />
 
-        {/* View more section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -137,11 +146,7 @@ export function Projects() {
             className="border-cyan-500/30 hover:bg-cyan-500/10 hover:border-cyan-400 group"
             asChild
           >
-            <a
-              href="https://github.com/tiago3milio?tab=repositories"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a href={githubReposUrl} target="_blank" rel="noopener noreferrer">
               <Github className="w-5 h-5 mr-2 group-hover:rotate-12 transition-transform" />
               Ver Todos os Projetos
             </a>

@@ -3,8 +3,10 @@ import { Code2, Palette, Zap, Users, ShieldCheck, Brain } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import image from "../assets/image.webp";
 import { useRef } from "react";
+import { usePublicProfile } from "../../hooks/useUser";
 
 export function About() {
+  const { data: profile } = usePublicProfile();
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -12,6 +14,17 @@ export function About() {
   });
 
   const y = useTransform(scrollYProgress, [0, 1], [100, -100]);
+
+  const avatarSrc = profile?.avatarUrl || image;
+  const displayName = profile?.name || "Tiago Santos";
+  const availabilityActive = profile?.availabilityActive ?? true;
+  const availabilityLabel = profile?.availabilityLabel || "Disponível";
+  const aboutParagraphs = profile?.about
+    ? profile.about
+        .split(/\n{2,}/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+    : null;
 
   const principles = [
     {
@@ -58,12 +71,6 @@ export function About() {
     },
   ];
 
-  // const stats = [
-  //   { icon: Award, value: "2+", label: "Anos de Experiência" },
-  //   { icon: Rocket, value: "10+", label: "Projetos Concluídos" },
-  //   { icon: Users, value: "30+", label: "Clientes Satisfeitos" },
-  // ];
-
   return (
     <section
       id="about"
@@ -99,41 +106,37 @@ export function About() {
               className="w-full max-w-xs mx-auto sm:max-w-sm lg:max-w-none lg:mx-0 lg:col-span-4"
             >
               <div className="relative group">
-                {/* Decorative border gradient */}
                 <div className="absolute -inset-1 bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 rounded-2xl blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-gradient" />
 
-                {/* Image container */}
                 <div className="relative">
                   <div className="relative rounded-2xl overflow-hidden border-4 border-black bg-gradient-to-br from-gray-900 to-black">
-                    {/* Example with Unsplash image - Replace with your actual photo */}
                     <img
-                      src={image}
-                      alt="Tiago Santos - Software Developer"
+                      src={avatarSrc}
+                      alt={`${displayName} - ${profile?.headline || "Software Developer"}`}
                       className="w-full h-full object-cover"
                     />
-
-                    {/* Overlay effect on hover */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   </div>
 
                   {/* Floating badge */}
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.5, type: "spring" }}
-                    className="absolute -bottom-3 right-2 sm:-bottom-4 sm:-right-4 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-xl px-4 py-3 sm:p-4 shadow-lg shadow-cyan-500/50"
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse" />
-                      <span className="text-sm font-mono font-semibold">
-                        Disponível
-                      </span>
-                    </div>
-                  </motion.div>
+                  {availabilityActive && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: 0.5, type: "spring" }}
+                      className="absolute -bottom-3 right-2 sm:-bottom-4 sm:-right-4 max-w-[90%] bg-gradient-to-r from-cyan-500 to-purple-500 rounded-xl px-4 py-3 sm:p-4 shadow-lg shadow-cyan-500/50"
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 shrink-0 bg-green-400 rounded-full animate-pulse" />
+                        <span className="text-xs sm:text-sm font-mono font-semibold truncate">
+                          {availabilityLabel}
+                        </span>
+                      </div>
+                    </motion.div>
+                  )}
                 </div>
 
-                {/* Decorative elements */}
                 <div className="absolute -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-gradient-to-r from-cyan-500/20 to-purple-500/20 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               </div>
             </motion.div>
@@ -153,63 +156,40 @@ export function About() {
                   </span>
                 </h2>
                 <div className="space-y-4 text-gray-400 leading-relaxed">
-                  <p className="text-base text-left">
-                    Sou desenvolvedor de software apaixonado por transformar
-                    problemas complexos em soluções simples, robustas e bem
-                    estruturadas. Acredito que um bom software começa muito
-                    antes da escrita de código, passando por uma análise cuidada
-                    dos requisitos, modelação do domínio e definição de uma
-                    arquitetura adequada.
-                    <br />
-                    <br />
-                    Ao longo dos projetos em que participei, desenvolvi
-                    competências em todas as fases do ciclo de desenvolvimento,
-                    desde o levantamento de requisitos até à implementação,
-                    testes e manutenção. Valorizo código limpo, boas práticas de
-                    engenharia de software e a criação de aplicações escaláveis,
-                    fáceis de manter e orientadas às necessidades do utilizador.
-                    <br />
-                    <br />
-                    Estou sempre à procura de evoluir tecnicamente e de aprender
-                    novas tecnologias, metodologias e arquiteturas que me
-                    permitam criar soluções cada vez mais eficientes e
-                    sustentáveis.
-                  </p>
+                  {aboutParagraphs && aboutParagraphs.length > 0 ? (
+                    aboutParagraphs.map((paragraph, idx) => (
+                      <p key={idx} className="text-base text-left whitespace-pre-line">
+                        {paragraph}
+                      </p>
+                    ))
+                  ) : (
+                    <p className="text-base text-left">
+                      Sou desenvolvedor de software apaixonado por transformar
+                      problemas complexos em soluções simples, robustas e bem
+                      estruturadas. Acredito que um bom software começa muito
+                      antes da escrita de código, passando por uma análise cuidada
+                      dos requisitos, modelação do domínio e definição de uma
+                      arquitetura adequada.
+                      <br />
+                      <br />
+                      Ao longo dos projetos em que participei, desenvolvi
+                      competências em todas as fases do ciclo de desenvolvimento,
+                      desde o levantamento de requisitos até à implementação,
+                      testes e manutenção. Valorizo código limpo, boas práticas de
+                      engenharia de software e a criação de aplicações escaláveis,
+                      fáceis de manter e orientadas às necessidades do utilizador.
+                      <br />
+                      <br />
+                      Estou sempre à procura de evoluir tecnicamente e de aprender
+                      novas tecnologias, metodologias e arquiteturas que me
+                      permitam criar soluções cada vez mais eficientes e
+                      sustentáveis.
+                    </p>
+                  )}
                 </div>
               </motion.div>
             </div>
           </div>
-
-          {/* Stats grid
-          <div className="grid grid-cols-3 gap-6 mb-16">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="text-center"
-              >
-                <Card className="bg-gradient-to-br from-white/5 to-white/[0.02] border-white/10 hover:border-cyan-500/30 transition-all duration-300 group">
-                  <CardContent className="p-6">
-                    <motion.div
-                      whileHover={{ scale: 1.1, rotate: 5 }}
-                      transition={{ type: "spring", stiffness: 400 }}
-                    >
-                      <stat.icon className="w-8 h-8 mx-auto mb-3 text-cyan-400" />
-                    </motion.div>
-                    <div className="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent mb-1">
-                      {stat.value}
-                    </div>
-                    <div className="text-xs text-gray-500 font-mono">
-                      {stat.label}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div> */}
         </motion.div>
 
         {/* Principles */}
@@ -227,7 +207,6 @@ export function About() {
                 transition={{ type: "spring", stiffness: 300 }}
               >
                 <Card className="bg-gradient-to-br from-white/5 to-white/[0.02] border-white/10 hover:border-cyan-500/30 transition-all duration-300 h-full group relative overflow-hidden">
-                  {/* Hover gradient effect */}
                   <div
                     className={`absolute inset-0 bg-gradient-to-br ${principle.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
                   />
@@ -248,7 +227,6 @@ export function About() {
                     </p>
                   </CardContent>
 
-                  {/* Corner decoration */}
                   <div className="absolute bottom-0 right-0 w-24 h-24 bg-gradient-to-tl from-cyan-500/5 to-transparent group-hover:from-cyan-500/10 transition-colors duration-300" />
                 </Card>
               </motion.div>

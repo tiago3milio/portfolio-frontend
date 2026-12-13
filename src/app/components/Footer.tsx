@@ -1,8 +1,17 @@
 import { motion } from "motion/react";
 import { Github, Linkedin, Mail, Heart, ArrowUp } from "lucide-react";
 import { Link } from "react-router";
+import { usePublicProfile } from "../../hooks/useUser";
 
 export function Footer() {
+  const { data: profile } = usePublicProfile();
+  const displayName = profile?.name || "Tiago Santos";
+  const headline = profile?.headline || "Software Developer";
+  const githubUrl = profile?.githubUrl || "https://github.com/tiago3milio";
+  const linkedinUrl =
+    profile?.linkedinUrl || "https://linkedin.com/in/tiago-santos-LK";
+  const contactEmail = profile?.contactEmail || "tiagoemiliodsantos@gmail.com";
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -12,21 +21,18 @@ export function Footer() {
   };
 
   const socialLinks = [
-    { icon: Github, href: "https://github.com/tiago3milio", label: "GitHub" },
-    { icon: Linkedin, href: "https://linkedin.com/in/tiago-santos-LK", label: "LinkedIn" },
-    { icon: Mail, href: "mailto:tiagoemiliodsantos@gmail.com", label: "Email" },
+    { icon: Github, href: githubUrl, label: "GitHub" },
+    { icon: Linkedin, href: linkedinUrl, label: "LinkedIn" },
+    { icon: Mail, href: `mailto:${contactEmail}`, label: "Email" },
   ];
 
   return (
     <footer className="relative py-16 border-t border-white/10 overflow-hidden">
-      {/* Background decoration */}
       <div className="absolute inset-0 bg-gradient-to-t from-cyan-500/5 via-transparent to-transparent" />
 
       <div className="container mx-auto px-4 relative">
         <div className="max-w-6xl mx-auto">
-          {/* Main footer content */}
           <div className="flex flex-col md:flex-row justify-between items-center gap-8 mb-8">
-            {/* Brand/Name */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -35,15 +41,12 @@ export function Footer() {
             >
               <h3 className="text-2xl font-bold mb-2">
                 <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
-                  Tiago Santos
+                  {displayName}
                 </span>
               </h3>
-              <p className="text-gray-500 text-sm font-mono">
-                Software Developer
-              </p>
+              <p className="text-gray-500 text-sm font-mono">{headline}</p>
             </motion.div>
 
-            {/* Social links */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -69,10 +72,8 @@ export function Footer() {
             </motion.div>
           </div>
 
-          {/* Divider */}
           <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent mb-8" />
 
-          {/* Bottom section */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -81,7 +82,7 @@ export function Footer() {
             className="flex flex-col md:flex-row justify-between items-center gap-4"
           >
             <p className="text-gray-400 text-sm font-mono flex items-center gap-2">
-              © 2026 Tiago Santos. Feito com{" "}
+              © 2026 {displayName}. Feito com{" "}
               <motion.span
                 animate={{ scale: [1, 1.2, 1] }}
                 transition={{ duration: 1, repeat: Infinity }}
@@ -135,7 +136,6 @@ export function Footer() {
             </button>
           </motion.div>
 
-          {/* Decorative element */}
           <motion.div
             initial={{ scaleX: 0 }}
             whileInView={{ scaleX: 1 }}

@@ -2,15 +2,32 @@ import { motion } from "motion/react";
 import { ArrowDown, Github, Linkedin, Mail, Terminal } from "lucide-react";
 import { Button } from "./ui/button";
 import { lazy, startTransition, Suspense, useEffect, useState } from "react";
+import { usePublicProfile } from "../../hooks/useUser";
 
 const ParticlesBackground = lazy(async () => ({
   default: (await import("./ParticlesBackground")).ParticlesBackground,
 }));
 
+const DEFAULT_BIO =
+  "Desenvolvedor de software especializado em conceber e desenvolver soluções, acompanhando todo o ciclo de desenvolvimento, desde a análise de requisitos, modelação do domínio, arquitetura e implementação de aplicações robustas, escaláveis e de alta qualidade.";
+
 export function Hero() {
+  const { data: profile } = usePublicProfile();
+  const displayName = profile?.name || "Tiago Santos";
+  const fullText = profile?.headline || "Software Developer";
+  const bio = profile?.bio || DEFAULT_BIO;
+  const cvUrl = profile?.cvUrl || "/cv.md";
+  const isExternalCv = Boolean(profile?.cvUrl);
+  const githubUrl = profile?.githubUrl || "https://github.com/tiago3milio";
+  const linkedinUrl =
+    profile?.linkedinUrl || "https://linkedin.com/in/tiago-santos-LK";
+  const contactEmail = profile?.contactEmail || "tiagoemiliodsantos@gmail.com";
+  const availabilityActive = profile?.availabilityActive ?? true;
+  const availabilityLabel =
+    profile?.availabilityLabel || "Disponível para oportunidades";
+
   const [typedText, setTypedText] = useState("");
   const [showParticlesBackground, setShowParticlesBackground] = useState(false);
-  const fullText = "Software Developer";
 
   useEffect(() => {
     let currentIndex = 0;
@@ -21,10 +38,10 @@ export function Hero() {
       } else {
         clearInterval(interval);
       }
-    }, 100);
+    }, 80);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [fullText]);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -82,12 +99,12 @@ export function Hero() {
           transition={{ duration: 0.8 }}
           className="max-w-5xl mx-auto"
         >
-          {/* Terminal-style header */}
+          {/* Terminal-style header + Availability pill */}
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.6 }}
-            className="mb-12"
+            className="mb-12 flex flex-wrap items-center gap-3"
           >
             <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full border border-cyan-500/30 bg-cyan-500/5 backdrop-blur-sm">
               <Terminal className="w-4 h-4 text-cyan-400" />
@@ -96,6 +113,15 @@ export function Hero() {
               </span>
               <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
             </div>
+
+            {availabilityActive && (
+              <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 backdrop-blur-sm">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-xs font-mono text-emerald-300">
+                  {availabilityLabel}
+                </span>
+              </div>
+            )}
           </motion.div>
 
           {/* Main heading with stagger animation */}
@@ -123,7 +149,7 @@ export function Hero() {
               <div className="flex items-baseline gap-3 mb-2">
                 <span className="text-gray-500 font-mono text-lg">name:</span>
                 <span className="leading-snug text-2xl md:text-3xl lg:text-3xl font-bold bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent">
-                  Tiago Santos
+                  {displayName}
                 </span>
               </div>
               <div className="flex items-baseline gap-3">
@@ -145,13 +171,11 @@ export function Hero() {
               transition={{ delay: 0.8, duration: 0.6 }}
               className="pl-4 sm:pl-8 md:pl-14 flex flex-col sm:flex-row items-start gap-2 sm:gap-3"
             >
-              <span className="text-gray-500 font-mono text-lg shrink-0">bio:</span>
+              <span className="text-gray-500 font-mono text-lg shrink-0">
+                bio:
+              </span>
               <p className="text-base sm:text-lg text-left text-gray-400 max-w-xl w-full">
-                "Desenvolvedor de software especializado em conceber e
-                desenvolver soluções, acompanhando todo o ciclo de
-                desenvolvimento, desde a análise de requisitos, modelação do
-                domínio, arquitetura e implementação de aplicações
-                robustas, escaláveis e de alta qualidade."
+                "{bio}"
               </p>
             </motion.div>
 
@@ -192,9 +216,15 @@ export function Hero() {
               size="lg"
               className="border-cyan-500/50 hover:bg-cyan-500/10 hover:border-cyan-400"
             >
-              <a href="/cv.md" download="Tiago-Santos-CV.md">
-                Download CV
-              </a>
+              {isExternalCv ? (
+                <a href={cvUrl} target="_blank" rel="noopener noreferrer">
+                  Download CV
+                </a>
+              ) : (
+                <a href={cvUrl} download="Tiago-Santos-CV.md">
+                  Download CV
+                </a>
+              )}
             </Button>
           </motion.div>
 
@@ -208,17 +238,17 @@ export function Hero() {
             {[
               {
                 icon: Github,
-                href: "https://github.com/tiago3milio",
+                href: githubUrl,
                 label: "GitHub",
               },
               {
                 icon: Linkedin,
-                href: "https://linkedin.com/in/tiago-santos-LK",
+                href: linkedinUrl,
                 label: "LinkedIn",
               },
               {
                 icon: Mail,
-                href: "mailto:tiagoemiliodsantos@gmail.com",
+                href: `mailto:${contactEmail}`,
                 label: "Email",
               },
             ].map(({ icon: Icon, href, label }) => (

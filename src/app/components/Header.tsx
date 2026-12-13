@@ -1,9 +1,25 @@
-import { AnimatePresence, motion, useScroll, useMotionValueEvent } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useScroll,
+  useMotionValueEvent,
+} from "motion/react";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "./ui/button";
+import { usePublicProfile } from "../../hooks/useUser";
 
 export function Header() {
+  const { data: profile } = usePublicProfile();
+  const displayName = profile?.name || "Tiago Santos";
+  const headline = profile?.headline || "Software Developer";
+  const initials = displayName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { scrollY } = useScroll();
@@ -40,7 +56,6 @@ export function Header() {
       >
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-20">
-            {/* Logo/Name */}
             <motion.a
               href="#hero"
               onClick={(e) => {
@@ -52,22 +67,23 @@ export function Header() {
               whileTap={{ scale: 0.95 }}
             >
               <div className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-lg">TS</span>
+                <span className="text-white font-bold text-lg">
+                  {initials || "TS"}
+                </span>
               </div>
               <div className="hidden sm:block">
                 <span className="font-bold text-lg bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
-                  Tiago Santos
+                  {displayName}
                 </span>
-                <p className="text-xs text-gray-500 font-mono">Software Developer</p>
-              </div> 
+                <p className="text-xs text-gray-500 font-mono">{headline}</p>
+              </div>
             </motion.a>
 
-            {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-1">
               {navItems.map((item, index) => (
                 <motion.a
                   key={item.label}
-                  href={item.href} 
+                  href={item.href}
                   onClick={(e) => {
                     e.preventDefault();
                     scrollToSection(item.href);
@@ -88,7 +104,6 @@ export function Header() {
               ))}
             </nav>
 
-            {/* CTA Button */}
             <div className="hidden lg:flex items-center gap-4">
               <Button
                 size="sm"
@@ -105,7 +120,6 @@ export function Header() {
               </Button>
             </div>
 
-            {/* Mobile Menu Button */}
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -124,7 +138,6 @@ export function Header() {
         </div>
       </motion.header>
 
-      {/* Mobile Menu */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <>
@@ -138,7 +151,10 @@ export function Header() {
             >
               <div className="bg-black/95 backdrop-blur-lg border-b border-white/10 shadow-2xl">
                 <div className="container mx-auto px-4 py-6">
-                  <nav className="flex flex-col gap-2" aria-label="Navegação mobile">
+                  <nav
+                    className="flex flex-col gap-2"
+                    aria-label="Navegação mobile"
+                  >
                     {navItems.map((item, index) => (
                       <motion.a
                         key={item.label}
@@ -174,7 +190,6 @@ export function Header() {
               </div>
             </motion.div>
 
-            {/* Mobile menu overlay */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
