@@ -52,7 +52,17 @@ export default function LoginPage() {
 
     onError: (error) => {
       if (isAxiosError<{ message?: string }>(error)) {
-        toast.error(error.response?.data.message || "Erro ao iniciar sessão.");
+        if (!error.response) {
+          toast.error("Não foi possível ligar ao servidor.");
+          return;
+        }
+
+        if (error.response.status >= 500) {
+          toast.error("Ocorreu um erro no servidor. Tente novamente.");
+          return;
+        }
+
+        toast.error(error.response.data.message || "Erro ao iniciar sessão.");
       }
     },
   });
