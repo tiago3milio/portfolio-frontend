@@ -4,9 +4,16 @@ import { Card, CardContent } from "./ui/card";
 import image from "../assets/image.webp";
 import { useRef } from "react";
 import { usePublicProfile } from "../../hooks/useUser";
+import { RefreshCw } from "lucide-react";
 
 export function About() {
-  const { data: profile } = usePublicProfile();
+  const {
+    data: profile,
+    isLoading: isProfileLoading,
+    isError: isProfileError,
+    isFetching: isProfileFetching,
+    refetch: refetchProfile,
+  } = usePublicProfile();
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -156,35 +163,81 @@ export function About() {
                   </span>
                 </h2>
                 <div className="space-y-4 text-gray-400 leading-relaxed">
-                  {aboutParagraphs && aboutParagraphs.length > 0 ? (
-                    aboutParagraphs.map((paragraph, idx) => (
-                      <p key={idx} className="text-base text-left whitespace-pre-line">
-                        {paragraph}
-                      </p>
-                    ))
+                  {isProfileLoading ? (
+                    <div
+                      role="status"
+                      aria-label="A carregar biografia"
+                      className="animate-pulse space-y-3"
+                    >
+                      <div className="h-4 w-full rounded bg-white/10" />
+                      <div className="h-4 w-full rounded bg-white/10" />
+                      <div className="h-4 w-5/6 rounded bg-white/10" />
+                      <div className="h-4 w-full rounded bg-white/10" />
+                      <div className="h-4 w-4/5 rounded bg-white/10" />
+                    </div>
                   ) : (
-                    <p className="text-base text-left">
-                      Sou desenvolvedor de software apaixonado por transformar
-                      problemas complexos em soluções simples, robustas e bem
-                      estruturadas. Acredito que um bom software começa muito
-                      antes da escrita de código, passando por uma análise cuidada
-                      dos requisitos, modelação do domínio e definição de uma
-                      arquitetura adequada.
-                      <br />
-                      <br />
-                      Ao longo dos projetos em que participei, desenvolvi
-                      competências em todas as fases do ciclo de desenvolvimento,
-                      desde o levantamento de requisitos até à implementação,
-                      testes e manutenção. Valorizo código limpo, boas práticas de
-                      engenharia de software e a criação de aplicações escaláveis,
-                      fáceis de manter e orientadas às necessidades do utilizador.
-                      <br />
-                      <br />
-                      Estou sempre à procura de evoluir tecnicamente e de aprender
-                      novas tecnologias, metodologias e arquiteturas que me
-                      permitam criar soluções cada vez mais eficientes e
-                      sustentáveis.
-                    </p>
+                    <>
+                      {isProfileError && !profile && (
+                        <div
+                          role="alert"
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-sm text-amber-200"
+                        >
+                          <span>
+                            Não foi possível carregar os dados atualizados. A
+                            mostrar a biografia predefinida.
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => refetchProfile()}
+                            disabled={isProfileFetching}
+                            className="inline-flex items-center gap-2 text-amber-100 transition hover:text-white disabled:opacity-60"
+                          >
+                            <RefreshCw
+                              className={`h-4 w-4 ${isProfileFetching ? "animate-spin" : ""}`}
+                            />
+                            {isProfileFetching
+                              ? "A tentar..."
+                              : "Tentar novamente"}
+                          </button>
+                        </div>
+                      )}
+
+                      {aboutParagraphs && aboutParagraphs.length > 0 ? (
+                        aboutParagraphs.map((paragraph, idx) => (
+                          <p
+                            key={idx}
+                            className="text-base text-left whitespace-pre-line"
+                          >
+                            {paragraph}
+                          </p>
+                        ))
+                      ) : (
+                        <p className="text-base text-left">
+                          Sou desenvolvedor de software apaixonado por
+                          transformar problemas complexos em soluções simples,
+                          robustas e bem estruturadas. Acredito que um bom
+                          software começa muito antes da escrita de código,
+                          passando por uma análise cuidada dos requisitos,
+                          modelação do domínio e definição de uma arquitetura
+                          adequada.
+                          <br />
+                          <br />
+                          Ao longo dos projetos em que participei, desenvolvi
+                          competências em todas as fases do ciclo de
+                          desenvolvimento, desde o levantamento de requisitos
+                          até à implementação, testes e manutenção. Valorizo
+                          código limpo, boas práticas de engenharia de software
+                          e a criação de aplicações escaláveis, fáceis de manter
+                          e orientadas às necessidades do utilizador.
+                          <br />
+                          <br />
+                          Estou sempre à procura de evoluir tecnicamente e de
+                          aprender novas tecnologias, metodologias e
+                          arquiteturas que me permitam criar soluções cada vez
+                          mais eficientes e sustentáveis.
+                        </p>
+                      )}
+                    </>
                   )}
                 </div>
               </motion.div>
