@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring } from "motion/react";
 
 export function CustomCursor() {
+  const [visible, setVisible] = useState(false);
   const mouseX = useMotionValue(-100);
   const mouseY = useMotionValue(-100);
   const outerX = useSpring(mouseX, { stiffness: 500, damping: 28, mass: 0.5 });
@@ -19,6 +20,11 @@ export function CustomCursor() {
     const handleMouseMove = (event: MouseEvent) => {
       mouseX.set(event.clientX);
       mouseY.set(event.clientY);
+      setVisible(true);
+    };
+
+    const handleMouseLeave = () => {
+      setVisible(false);
     };
 
     const handleMouseOver = (event: MouseEvent) => {
@@ -35,12 +41,16 @@ export function CustomCursor() {
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     window.addEventListener("mouseover", handleMouseOver);
+    document.addEventListener("mouseleave", handleMouseLeave);
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseover", handleMouseOver);
+      document.removeEventListener("mouseleave", handleMouseLeave);
     };
   }, [innerScale, mouseX, mouseY, outerScale]);
+
+  if (!visible) return null;
 
   return (
     <>

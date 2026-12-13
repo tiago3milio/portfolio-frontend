@@ -72,11 +72,13 @@
   html {
     font-size: var(--font-size);
     position: relative;
+    overflow-x: clip;
   }
 
   body {
     @apply bg-background text-foreground;
     position: relative;
+    overflow-x: clip;
   }
 
   h1 {
@@ -128,7 +130,7 @@
   }
 
   @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
-    * {
+    html.custom-cursor-active * {
       cursor: none !important;
     }
   }

@@ -3,18 +3,27 @@ import { createRoot } from "react-dom/client";
 import { QueryProvider } from "./providers/queryProvider.tsx";
 import { RouterProvider } from "react-router";
 import { router } from "./routes/route.tsx";
-import {Toaster} from "sonner";
+import { Toaster } from "sonner";
 
 import "./styles/tailwind.css";
 import "./styles/theme.css";
-import { CustomCursor } from "./app/components/CustomCursor.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryProvider>
-      <CustomCursor />
       <RouterProvider router={router} />
-      <Toaster richColors position="top-right" />
+      <Toaster
+        theme="dark"
+        richColors
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: "#13161e",
+            border: "1px solid #262b3d",
+            color: "#f1f5f9",
+          },
+        }}
+      />
     </QueryProvider>
   </StrictMode>,
 );
