@@ -3,10 +3,13 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 import { Button } from "./ui/button";
 import { Card, CardContent } from "./ui/card";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
+import { sendContactMessage } from "../../api/contact";
+import { usePublicProfile } from "../../hooks/useUser";
 
 type ContactFormValues = {
   name: string;
@@ -28,12 +31,6 @@ type ContactInfoItem = {
   href?: string;
 };
 
-type Web3FormsResponse = {
-  success?: boolean;
-  message?: string;
-};
-
-const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 const FORM_DEFAULT_VALUES: ContactFormValues = {
   name: "",
   email: "",
@@ -41,63 +38,30 @@ const FORM_DEFAULT_VALUES: ContactFormValues = {
   message: "",
   botcheck: "",
 };
+
 const INPUT_CLASS_NAME =
   "border-white/10 bg-white/5 transition-all focus:border-cyan-500 focus:bg-white/10";
-const CONTACT_INFO: ContactInfoItem[] = [
-  {
-    icon: Mail,
-    label: "Email",
-    value: "tiagoemiliodsantos@gmail.com",
-    href: "mailto:tiagoemiliodsantos@gmail.com",
-  },
-  {
-    icon: Phone,
-    label: "Telefone",
-    value: "+351 965 555 021",
-    href: "tel:+351965555021",
-  },
-  {
-    icon: MapPin,
-    label: "Localização",
-    value: "Bragança, Portugal",
-  },
-];
+
 const MESSAGES = {
-  missingAccessKey:
-    "Defina VITE_WEB3FORMS_ACCESS_KEY no .env.local para ativar o formulário.",
-  submitError: "Não foi possível enviar a mensagem.",
+  submitError: "Não foi possível enviar a mensagem. Tente novamente.",
   success: "Mensagem enviada com sucesso. Vou responder em breve.",
   genericError: "Ocorreu um erro ao enviar a mensagem.",
 } as const;
 
-async function submitContactForm(
-  accessKey: string,
-  { botcheck, ...values }: ContactFormValues,
-) {
-  const response = await fetch(WEB3FORMS_ENDPOINT, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify({
-      ...values,
-      access_key: accessKey,
-      subject: `[Portfolio] ${values.subject}`,
-      from_name: "Portfolio",
-      replyto: values.email,
-      botcheck,
-    }),
-  });
-
-  const result = (await response.json()) as Web3FormsResponse;
-
-  if (!response.ok || !result.success) {
-    throw new Error(result.message || MESSAGES.submitError);
-  }
-}
-
 function getErrorMessage(error: unknown) {
+  if (
+    error &&
+    typeof error === "object" &&
+    "response" in error &&
+    error.response &&
+    typeof error.response === "object" &&
+    "data" in error.response
+  ) {
+    const data = error.response.data as { message?: unknown };
+    if (typeof data?.message === "string") {
+      return data.message;
+    }
+  }
   return error instanceof Error ? error.message : MESSAGES.genericError;
 }
 
@@ -152,7 +116,32 @@ function ContactInfoCard({
 export function Contact() {
   const [feedbackMessage, setFeedbackMessage] = useState<FeedbackState>(null);
   const navigate = useNavigate();
-  const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
+  const { data: profile } = usePublicProfile();
+
+  const contactEmail = profile?.contactEmail || "tiagoemiliodsantos@gmail.com";
+  const phone = profile?.phone || "+351 965 555 021";
+  const location = profile?.location || "Bragança, Portugal";
+
+  const contactInfo: ContactInfoItem[] = [
+    {
+      icon: Mail,
+      label: "Email",
+      value: contactEmail,
+      href: `mailto:${contactEmail}`,
+    },
+    {
+      icon: Phone,
+      label: "Telefone",
+      value: phone,
+      href: `tel:${phone.replace(/\s+/g, "")}`,
+    },
+    {
+      icon: MapPin,
+      label: "Localização",
+      value: location,
+    },
+  ];
+
   const {
     register,
     handleSubmit,
@@ -165,23 +154,30 @@ export function Contact() {
   const handleContactSubmit = async (values: ContactFormValues) => {
     setFeedbackMessage(null);
 
-    if (!accessKey) {
-      setFeedbackMessage({
-        type: "error",
-        message: MESSAGES.missingAccessKey,
-      });
+    // Honeypot anti-spam check
+    if (values.botcheck.trim()) {
+      reset(FORM_DEFAULT_VALUES);
+      navigate("/obrigado");
       return;
     }
 
     try {
-      await submitContactForm(accessKey, values);
+      await sendContactMessage({
+        name: values.name.trim(),
+        email: values.email.trim(),
+        subject: values.subject.trim(),
+        message: values.message.trim(),
+      });
+      toast.success(MESSAGES.success);
       reset(FORM_DEFAULT_VALUES);
       navigate("/obrigado");
     } catch (error) {
+      const errMsg = getErrorMessage(error);
       setFeedbackMessage({
         type: "error",
-        message: getErrorMessage(error),
+        message: errMsg,
       });
+      toast.error("Erro ao enviar mensagem", { description: errMsg });
     }
   };
 
@@ -230,12 +226,13 @@ export function Contact() {
                   Informações de Contacto
                 </h3>
                 <p className="text-sm leading-relaxed text-gray-400">
-                  Disponível para novos projetos e oportunidades. Respondo
-                  normalmente em 24 horas.
+                  {profile?.availabilityActive !== false
+                    ? `${profile?.availabilityLabel || "Disponível para novos projetos e oportunidades"}. Respondo normalmente em 24 horas.`
+                    : "Respondo normalmente em 24 horas."}
                 </p>
               </div>
 
-              {CONTACT_INFO.map((info, index) => (
+              {contactInfo.map((info, index) => (
                 <ContactInfoCard key={info.label} info={info} index={index} />
               ))}
             </div>
@@ -285,6 +282,10 @@ export function Contact() {
                         aria-invalid={errors.name ? "true" : "false"}
                         {...register("name", {
                           required: "O nome é obrigatório.",
+                          minLength: {
+                            value: 2,
+                            message: "O nome deve ter pelo menos 2 caracteres.",
+                          },
                         })}
                       />
                       {errors.name && (
@@ -338,6 +339,10 @@ export function Contact() {
                       aria-invalid={errors.subject ? "true" : "false"}
                       {...register("subject", {
                         required: "O assunto é obrigatório.",
+                        minLength: {
+                          value: 5,
+                          message: "O assunto deve ter pelo menos 5 caracteres.",
+                        },
                       })}
                     />
                     {errors.subject && (
@@ -362,6 +367,11 @@ export function Contact() {
                       aria-invalid={errors.message ? "true" : "false"}
                       {...register("message", {
                         required: "A mensagem é obrigatória.",
+                        minLength: {
+                          value: 10,
+                          message:
+                            "A mensagem deve ter pelo menos 10 caracteres.",
+                        },
                       })}
                     />
                     {errors.message && (
@@ -373,8 +383,8 @@ export function Contact() {
 
                   <Button
                     type="submit"
-                    disabled={isSubmitting || !accessKey}
-                    className="group relative h-12 w-full overflow-hidden bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-indigo-600"
+                    disabled={isSubmitting}
+                    className="group relative h-12 w-full cursor-pointer overflow-hidden bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-indigo-600"
                   >
                     <motion.span
                       className="relative z-10 flex items-center justify-center gap-2"
@@ -407,13 +417,6 @@ export function Contact() {
                       transition={{ duration: 0.3 }}
                     />
                   </Button>
-
-                  {!accessKey && (
-                    <p className="text-sm text-amber-400">
-                      Adicione `VITE_WEB3FORMS_ACCESS_KEY` no ficheiro
-                      `.env.local` para ativar o envio.
-                    </p>
-                  )}
 
                   {feedbackMessage && (
                     <p
