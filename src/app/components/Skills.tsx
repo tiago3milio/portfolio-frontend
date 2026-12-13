@@ -8,78 +8,57 @@ import {
   Cloud,
   Sparkles,
   Code2,
+  type LucideIcon,
 } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { usePublicProfile } from "../../hooks/useUser";
+import { useSkills } from "../../hooks/useSkills";
+import { DEFAULT_SKILLS_SECTION } from "../../lib/defaultSkills";
+
+type CategoryVisual = {
+  icon: LucideIcon;
+  gradient: string;
+};
+
+const CATEGORY_VISUAL_PRESETS: CategoryVisual[] = [
+  { icon: Layers, gradient: "from-cyan-500 to-blue-500" },
+  { icon: Server, gradient: "from-blue-500 to-indigo-500" },
+  { icon: Database, gradient: "from-blue-500 to-cyan-500" },
+  { icon: Wrench, gradient: "from-amber-500 to-orange-500" },
+  { icon: Cloud, gradient: "from-indigo-500 to-purple-500" },
+  { icon: Sparkles, gradient: "from-indigo-500 to-blue-500" },
+];
+
+const TITLE_VISUAL_MAP: Record<string, CategoryVisual> = {
+  "frontend development": CATEGORY_VISUAL_PRESETS[0],
+  "backend development": CATEGORY_VISUAL_PRESETS[1],
+  "database & storage": CATEGORY_VISUAL_PRESETS[2],
+  "devops & tools": CATEGORY_VISUAL_PRESETS[3],
+  "cloud & infrastructure": CATEGORY_VISUAL_PRESETS[4],
+  "design & ux": CATEGORY_VISUAL_PRESETS[5],
+};
+
+function getCategoryVisual(title: string, index: number): CategoryVisual {
+  const matched = TITLE_VISUAL_MAP[title.trim().toLowerCase()];
+  if (matched) return matched;
+  return CATEGORY_VISUAL_PRESETS[index % CATEGORY_VISUAL_PRESETS.length];
+}
 
 export function Skills() {
   const { data: profile } = usePublicProfile();
+  const { data: skillsData } = useSkills();
+
   const featuredStack = profile?.techStack ?? [];
 
-  const skillCategories = [
-    {
-      title: "Frontend Development",
-      icon: Layers,
-      color: "cyan",
-      gradient: "from-cyan-500 to-blue-500",
-      skills: [
-        "TypeScript",
-        "JavaScript",
-        "React",
-        "Tailwind CSS",
-        "Bootstrap",
-        "Vite",
-      ],
-    },
-    {
-      title: "Backend Development",
-      icon: Server,
-      color: "purple",
-      gradient: "from-blue-500 to-indigo-500",
-      skills: [
-        "Node.js",
-        "Express",
-        "REST APIs",
-        "PHP",
-        "Yii2",
-        "Microservices",
-      ],
-    },
-    {
-      title: "Database & Storage",
-      icon: Database,
-      color: "blue",
-      gradient: "from-blue-500 to-cyan-500",
-      skills: ["MySQL", "MariaDB", "SQL Server", "MongoDB", "Supabase"],
-    },
-    {
-      title: "DevOps & Tools",
-      icon: Wrench,
-      color: "amber",
-      gradient: "from-amber-500 to-orange-500",
-      skills: ["Git", "Docker", "CI/CD", "GitHub Actions", "Linux", "Bash"],
-    },
-    {
-      title: "Cloud & Infrastructure",
-      icon: Cloud,
-      color: "indigo",
-      gradient: "from-indigo-500 to-purple-500",
-      skills: ["Vercel", "Netlify", "Digital Ocean", "CDN", "DNS"],
-    },
-    {
-      title: "Design & UX",
-      icon: Sparkles,
-      color: "violet",
-      gradient: "from-indigo-500 to-blue-500",
-      skills: [
-        "Figma",
-        "UI/UX Design",
-        "Responsive Design",
-        "Accessibility",
-        "Design Systems",
-      ],
-    },
-  ];
+  const subtitle =
+    skillsData?.subtitle?.trim() || DEFAULT_SKILLS_SECTION.subtitle;
+  const footerNote =
+    skillsData?.footerNote?.trim() || DEFAULT_SKILLS_SECTION.footerNote;
+
+  const skillCategories =
+    skillsData?.categories && skillsData.categories.length > 0
+      ? [...skillsData.categories].sort((a, b) => a.order - b.order)
+      : DEFAULT_SKILLS_SECTION.categories;
 
   return (
     <section
@@ -107,13 +86,10 @@ export function Skills() {
             </span>{" "}
             Tecnológico
           </h2>
-          <p className="text-gray-400 text-base max-w-2xl">
-            Tecnologias e ferramentas que utilizo para criar soluções digitais
-            modernas e escaláveis
-          </p>
+          <p className="text-gray-400 text-base max-w-2xl">{subtitle}</p>
         </motion.div>
 
-        {/* Custom Stack Highlight from CMS */}
+        {/* Custom Stack Highlight from CMS (Perfil & CV) */}
         {featuredStack.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -143,10 +119,13 @@ export function Skills() {
         {/* Skills grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
           {skillCategories.map((category, index) => {
-            const Icon = category.icon;
+            const { icon: Icon, gradient } = getCategoryVisual(
+              category.title,
+              index,
+            );
             return (
               <motion.div
-                key={category.title}
+                key={category.id}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -158,13 +137,13 @@ export function Skills() {
                 >
                   <Card className="bg-gradient-to-br from-white/5 to-white/[0.02] border-white/10 hover:border-cyan-500/30 transition-all duration-300 h-full group relative overflow-hidden">
                     <div
-                      className={`absolute inset-0 bg-gradient-to-br ${category.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
+                      className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
                     />
 
                     <CardContent className="p-6 relative">
                       <div className="flex items-center gap-4 mb-6">
                         <motion.div
-                          className={`w-12 h-12 bg-gradient-to-br ${category.gradient} rounded-xl flex items-center justify-center`}
+                          className={`w-12 h-12 shrink-0 bg-gradient-to-br ${gradient} rounded-xl flex items-center justify-center`}
                           whileHover={{ rotate: 360, scale: 1.1 }}
                           transition={{ duration: 0.6 }}
                         >
@@ -178,7 +157,7 @@ export function Skills() {
                       <div className="flex flex-wrap gap-2">
                         {category.skills.map((skill, skillIndex) => (
                           <motion.div
-                            key={skill}
+                            key={`${category.id}-${skill}`}
                             initial={{ opacity: 0, scale: 0.8 }}
                             whileInView={{ opacity: 1, scale: 1 }}
                             viewport={{ once: true }}
@@ -214,9 +193,7 @@ export function Skills() {
           transition={{ duration: 0.8, delay: 0.3 }}
           className="mt-16 text-center"
         >
-          <p className="text-gray-500 font-mono text-sm">
-            // Sempre a aprender e a explorar novas tecnologias
-          </p>
+          <p className="text-gray-500 font-mono text-sm">{footerNote}</p>
         </motion.div>
       </div>
     </section>
