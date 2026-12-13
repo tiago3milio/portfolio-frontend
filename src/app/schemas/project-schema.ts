@@ -35,10 +35,10 @@ export const projectSchema = z.object({
     .union([z.string(), z.array(z.string())])
     .refine(
       (val) => (Array.isArray(val) ? val.length > 0 : val.trim().length > 0),
-      "Adicione pelo menos uma tecnologia."
+      "Adicione pelo menos uma tecnologia.",
     ),
 
-   thumbnail: z
+  thumbnail: z
     .custom<FileList>()
     .optional()
     .refine(
@@ -54,6 +54,7 @@ export const projectSchema = z.object({
     ),
 
   featured: z.boolean(),
+  status: z.enum(["DRAFT", "PUBLISHED"]),
 });
 
 export type ProjectFormData = z.infer<typeof projectSchema>;
