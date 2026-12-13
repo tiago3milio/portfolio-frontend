@@ -25,6 +25,7 @@ import {
 import { toast } from "sonner";
 
 import { useProfileMutations, useUser } from "../../../hooks/useUser";
+import { resolveCvUrl } from "../../../api/user";
 import { AvatarModal } from "../../components/profile/AvatarModal";
 import { ProfileInfoGrid } from "../../components/profile/ProfileInfoGrid";
 import {
@@ -655,7 +656,10 @@ export default function ProfilePage() {
               <div className="flex shrink-0 flex-wrap items-center gap-2">
                 {cvUrl && (
                   <a
-                    href={cvUrl}
+                    href={
+                      resolveCvUrl(cvUrl, { cacheKey: user?.updatedAt }) ||
+                      cvUrl
+                    }
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-xl border border-[#262b3d] bg-[#181c28] px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-violet-500/40 hover:text-white"

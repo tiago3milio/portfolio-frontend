@@ -33,3 +33,21 @@ export async function updateProfile(formData: UpdateProfileDTO): Promise<User> {
   const { data } = await api.patch<User>(`/users/me`, formData);
   return data;
 }
+
+export function resolveCvUrl(
+  cvUrl?: string | null,
+  options?: { download?: boolean; cacheKey?: string },
+): string | null {
+  if (!cvUrl) return null;
+
+  if (cvUrl.includes("res.cloudinary.com")) {
+    const base = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+    const params = new URLSearchParams();
+    if (options?.download) params.set("download", "1");
+    if (options?.cacheKey) params.set("v", options.cacheKey);
+    const query = params.toString();
+    return `${base}/users/public/cv${query ? `?${query}` : ""}`;
+  }
+
+  return cvUrl;
+}

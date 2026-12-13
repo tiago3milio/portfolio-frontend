@@ -3,6 +3,7 @@ import { ArrowDown, Github, Linkedin, Mail, Terminal } from "lucide-react";
 import { Button } from "./ui/button";
 import { lazy, startTransition, Suspense, useEffect, useState } from "react";
 import { usePublicProfile } from "../../hooks/useUser";
+import { resolveCvUrl } from "../../api/user";
 
 const ParticlesBackground = lazy(async () => ({
   default: (await import("./ParticlesBackground")).ParticlesBackground,
@@ -16,7 +17,7 @@ export function Hero() {
   const displayName = profile?.name || "Tiago Santos";
   const fullText = profile?.headline || "Software Developer";
   const bio = profile?.bio || DEFAULT_BIO;
-  const cvUrl = profile?.cvUrl || "/cv.md";
+  const cvUrl = resolveCvUrl(profile?.cvUrl) || "/cv.md";
   const isExternalCv = Boolean(profile?.cvUrl);
   const githubUrl = profile?.githubUrl || "https://github.com/tiago3milio";
   const linkedinUrl =
