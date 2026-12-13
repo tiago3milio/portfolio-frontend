@@ -7,6 +7,7 @@ import AdminLayout from "../app/pages/admin/adminLayout";
 import ProfilePage from "../app/pages/admin/profilePage";
 import ProjectsPage from "../app/pages/admin/projectPage";
 import MessagesPage from "../app/pages/admin/messagesPage";
+import SkillsPage from "../app/pages/admin/skillsPage";
 import ForgotPasswordPage from "../app/pages/auth/forgot-password";
 import ResetPasswordPage from "../app/pages/auth/reset-password";
 import NotFoundPage from "../app/pages/NotFound-page";
@@ -55,6 +56,10 @@ export const router = createBrowserRouter([
               {
                 path: "/admin/projects",
                 element: <ProjectsPage />,
+              },
+              {
+                path: "/admin/skills",
+                element: <SkillsPage />,
               },
               {
                 path: "/admin/profile",

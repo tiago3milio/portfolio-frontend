@@ -6,6 +6,7 @@ import {
   FolderKanban,
   FolderPlus,
   Globe,
+  Layers,
   Mail,
   Pencil,
   Sparkles,
@@ -336,6 +337,13 @@ export default function DashboardPage() {
               title="Gerir projetos"
               description="Publicar, destacar e reordenar"
               onClick={() => navigate("/admin/projects")}
+            />
+
+            <QuickAction
+              icon={<Layers className="h-4 w-4" />}
+              title="Stack Tecnológico"
+              description="Gerir categorias e tecnologias"
+              onClick={() => navigate("/admin/skills")}
             />
 
             <QuickAction

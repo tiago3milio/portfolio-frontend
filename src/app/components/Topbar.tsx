@@ -14,6 +14,7 @@ import { removeToken } from "../../lib/auth";
 const PAGE_TITLES: Record<string, string> = {
   "/admin": "Dashboard",
   "/admin/projects": "Projetos",
+  "/admin/skills": "Stack Tecnológico",
   "/admin/profile": "Perfil & CV",
   "/admin/messages": "Mensagens",
 };
@@ -21,6 +22,7 @@ const PAGE_TITLES: Record<string, string> = {
 const PAGE_DESCRIPTIONS: Record<string, string> = {
   "/admin": "Visão geral do seu portfolio.",
   "/admin/projects": "Gerencie, publique e reordene os projetos do seu portfolio.",
+  "/admin/skills": "Edite categorias, tecnologias e textos da secção Stack Tecnológico.",
   "/admin/profile": "Gerencie o seu perfil público, currículo e stack tecnológica.",
   "/admin/messages": "Caixa de entrada de contactos recebidos pelo portfolio.",
 };

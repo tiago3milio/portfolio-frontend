@@ -3,6 +3,7 @@ import {
   ChevronLeft,
   ChevronRight,
   FolderKanban,
+  Layers,
   LayoutDashboard,
   Mail,
   UserRoundCog,
@@ -30,6 +31,12 @@ const NAV_ITEMS = [
     label: "Projetos",
     path: "/admin/projects",
     icon: FolderKanban,
+    end: false,
+  },
+  {
+    label: "Stack Tecnológico",
+    path: "/admin/skills",
+    icon: Layers,
     end: false,
   },
   {
