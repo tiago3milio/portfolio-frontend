@@ -181,13 +181,13 @@ export function About() {
                         aboutParagraphs.map((paragraph, idx) => (
                           <p
                             key={idx}
-                            className="text-base text-left whitespace-pre-line"
+                            className="text-base text-justify whitespace-pre-line"
                           >
                             {paragraph}
                           </p>
                         ))
                       ) : (
-                        <p className="text-base text-left">
+                        <p className="text-base text-justify">
                           Desenvolvedor de software full-stack focado na criação
                           de aplicações web e mobile robustas, escaláveis e
                           orientadas ao utilizador. Trabalho em todas as etapas
