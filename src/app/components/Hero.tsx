@@ -175,7 +175,7 @@ export function Hero() {
               <span className="text-gray-500 font-mono text-lg shrink-0">
                 bio:
               </span>
-              <p className="text-base sm:text-lg text-left text-gray-400 max-w-xl w-full">
+              <p className="text-base sm:text-lg text-justify text-gray-400 max-w-xl w-full">
                 "{bio}"
               </p>
             </motion.div>
