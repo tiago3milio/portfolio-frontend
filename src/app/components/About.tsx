@@ -4,16 +4,9 @@ import { Card, CardContent } from "./ui/card";
 import image from "../assets/image.webp";
 import { useRef } from "react";
 import { usePublicProfile } from "../../hooks/useUser";
-import { RefreshCw } from "lucide-react";
 
 export function About() {
-  const {
-    data: profile,
-    isLoading: isProfileLoading,
-    isError: isProfileError,
-    isFetching: isProfileFetching,
-    refetch: refetchProfile,
-  } = usePublicProfile();
+  const { data: profile, isLoading: isProfileLoading } = usePublicProfile();
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
