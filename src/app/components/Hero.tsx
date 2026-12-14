@@ -31,17 +31,31 @@ export function Hero() {
   const [showParticlesBackground, setShowParticlesBackground] = useState(false);
 
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (prefersReducedMotion) {
+      const timeoutId = window.setTimeout(() => setTypedText(fullText), 0);
+      return () => window.clearTimeout(timeoutId);
+    }
+
     let currentIndex = 0;
-    const interval = setInterval(() => {
+    let timeoutId = 0;
+
+    const typeNextCharacter = () => {
       if (currentIndex <= fullText.length) {
         setTypedText(fullText.slice(0, currentIndex));
         currentIndex++;
+        timeoutId = window.setTimeout(typeNextCharacter, 80);
       } else {
-        clearInterval(interval);
+        window.clearTimeout(timeoutId);
       }
-    }, 80);
+    };
 
-    return () => clearInterval(interval);
+    timeoutId = window.setTimeout(typeNextCharacter, 80);
+
+    return () => window.clearTimeout(timeoutId);
   }, [fullText]);
 
   useEffect(() => {
@@ -84,10 +98,9 @@ export function Hero() {
       </Suspense>
 
       {/* Animated gradient orbs */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/20 rounded-full blur-[128px] animate-pulse" />
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl" />
       <div
-        className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-[128px] animate-pulse"
-        style={{ animationDelay: "1s" }}
+        className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl"
       />
 
       {/* Grid pattern overlay */}
@@ -155,12 +168,13 @@ export function Hero() {
               </div>
               <div className="flex items-baseline gap-3">
                 <span className="text-gray-500 font-mono text-lg">role:</span>
-                <span className="text-3xl md:text-4xl lg:text-4xl font-light bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
+                <span className="text-2xl sm:text-4xl font-light leading-tight bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
                   {typedText}
                   <motion.span
                     animate={{ opacity: [1, 0] }}
                     transition={{ duration: 0.8, repeat: Infinity }}
-                    className="inline-block w-0.5 h-8 md:h-12 bg-cyan-400 ml-1 align-middle"
+                    style={{ willChange: "opacity" }}
+                    className="inline-block w-0.5 h-8 sm:h-12 bg-cyan-400 ml-1 align-middle"
                   />
                 </span>
               </div>

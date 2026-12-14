@@ -69,16 +69,20 @@
     @apply border-border outline-ring/50;
   }
 
+  html,
+  body {
+    background-color: #060913;
+    overflow-x: hidden;
+  }
+
   html {
     font-size: var(--font-size);
     position: relative;
-    overflow-x: clip;
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
     position: relative;
-    overflow-x: clip;
   }
 
   h1 {

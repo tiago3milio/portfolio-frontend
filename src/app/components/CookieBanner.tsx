@@ -10,13 +10,11 @@ import {
 import { Button } from "./ui/button";
 
 export function CookieBanner() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(() => getCookieConsent() === null);
 
   useEffect(() => {
     const existing = getCookieConsent();
-    if (existing === null) {
-      setIsOpen(true);
-    } else if (existing === "accepted") {
+    if (existing === "accepted") {
       initGoogleAnalytics();
     }
 
