@@ -86,7 +86,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-black text-white">
+    <div className="min-h-dvh overflow-x-hidden bg-[#050811] text-[#f8fafc]">
       <Header />
 
       <Suspense fallback={null}>

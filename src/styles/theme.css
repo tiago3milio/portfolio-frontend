@@ -2,6 +2,8 @@
 
 :root {
   --font-size: 16px;
+  --bg-primary: #050811;
+  --text-primary: #f8fafc;
   --background: #ffffff;
   --foreground: oklch(0.145 0 0);
   --card: #ffffff;
@@ -71,7 +73,8 @@
 
   html,
   body {
-    background-color: #060913;
+    background-color: var(--bg-primary, #050811);
+    color: var(--text-primary, #f8fafc);
     overflow-x: hidden;
   }
 
@@ -81,8 +84,13 @@
   }
 
   body {
-    @apply text-foreground;
+    min-height: 100dvh;
     position: relative;
+  }
+
+  #root {
+    min-height: 100dvh;
+    background-color: var(--bg-primary, #050811);
   }
 
   h1 {
